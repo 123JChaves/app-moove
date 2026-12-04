@@ -103,7 +103,7 @@ Preencha o post-mortem **sem culpados** no Jira (item do tipo Incidente):
 O núcleo (escala, rotas, bot) **não é afetado**. Não é emergência.
 ```bash
 docker compose ps auditoria db-auditoria
-curl -s http://localhost/auditoria/health/ready | jq      # mysqlAuditoria / redis / dlqPendentes
+curl -s http://127.0.0.1:8080/auditoria/health/ready | jq      # mysqlAuditoria / redis / dlqPendentes
 docker compose logs --tail 100 auditoria | grep -E '"nivel":"(error|fatal)"'
 ```
 | Situação | Ação |
@@ -112,6 +112,30 @@ docker compose logs --tail 100 auditoria | grep -E '"nivel":"(error|fatal)"'
 | `mysqlAuditoria: DOWN` | `docker compose restart db-auditoria`. Os eventos ficam na DLQ e são reprocessados sozinhos (ou `POST /auditoria/dlq/reprocessar`) |
 | `dlqPendentes` alto e banco UP | Verifique nos logs o motivo (`☠️ Evento enviado para a DLQ`) e reprocesse |
 | Lacuna no histórico | Eventos publicados enquanto o serviço estava fora **não são recuperáveis** (Pub/Sub at-most-once). Registre no post-mortem; a evolução para Redis Streams é o item SCRUM-51 |
+
+## 10. App não entra ou não abre – SEV-3
+| Sintoma | Ação |
+|---|---|
+| "Email ou Senha inválidos" no app | Use o e-mail/senha do **administrador**. Confira o registro em `whatsapp_bot.administrador` (DBeaver `127.0.0.1:3307`). Contingência: `docker compose exec backend node scripts/criar-usuario-admin.js "Nome" email senha cpf` |
+| Tela **Auditoria** mostra "serviço fora do ar" | Seção 9 (o restante do app segue funcionando) |
+| Tela **Auditoria** mostra "Sessão expirada" | Sair e entrar de novo (token de 8 h) |
+| Front reiniciando com "not logged in to your Expo account" | Use os scripts `*:tunnel` (usam `--tunnel ngrok`, sem login) |
+| QR Code abre mas não carrega (modo rede local) | IP do PC mudou: `ipconfig` e ajuste `REACT_NATIVE_PACKAGER_HOSTNAME` no `.env`, ou use `npm run docker:tudo:tunnel` |
+| Expo Go pede outro SDK | O app está no SDK 58; atualize o Expo Go no celular |
+| API não responde pelo celular | `npm run ngrok` (URL fixa igual a `EXPO_PUBLIC_IP_ONE`) e `npm run docker:health` |
+
+## 11. Bot conectado, mas não responde aos comandos – SEV-2
+
+O cron sai, mas os comandos (`@ajuda`…) não têm resposta.
+
+1. **Relógio do Docker** (causa mais comum depois que o notebook dorme): o bot descarta mensagens com mais de 30 min. `npm run docker:relogio` → se a hora não bate com a do Windows, `npm run docker:relogio:corrigir`.
+2. **Duas conexões na mesma sessão do WhatsApp**: feche janelas antigas com `npm run local:backend`/`npm run dev` ou `docker compose up backend`. Sinal no log: muitas linhas "Decrypted message with closed session".
+3. **Não reconhecido como admin**: o autor precisa estar na tabela `administrador` (`whatsappLid` ou `telefoneWhatsApp`). Pegue o LID com `@extrair_lid_usuario Nome` enviado pelo celular do bot e grave com `UPDATE administrador SET whatsappLid = '...' WHERE id = ...`.
+4. Se nada resolver: refaça a sessão (pare o back-end, renomeie a pasta `sessao_*` do `whatsappBot`, desconecte o aparelho antigo no celular, suba e leia o QR Code).
+
+## 12. 502 logo depois de reiniciar – não é incidente
+
+O back-end leva ~20–40 s para subir (`docker compose logs --tail 40 backend` deve terminar em "Servidor conectado na porta 8085"). Só investigue se o 502 continuar depois disso.
 
 ## Contatos
 | Papel | Responsável | Contato |

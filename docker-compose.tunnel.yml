@@ -1,0 +1,8 @@
+# Sobrepoe o docker-compose.yml so para abrir o Expo pelo tunel (QR Code
+# funciona em qualquer rede, sem configurar IP). Usado pelos scripts
+# docker:tudo:tunnel e docker:frontend:tunnel do package.json.
+services:
+  frontend:
+    command: ["npx", "expo", "start", "--tunnel", "ngrok"]
+  motorista_app:
+    command: ["npx", "expo", "start", "--tunnel", "ngrok", "--port", "8082"]

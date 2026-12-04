@@ -2,14 +2,17 @@
 
 O Moove automatiza a operação de transporte de funcionários de empresas clientes:
 
-- **motoristas** entram na fila do dia reagindo com 👍 no grupo de WhatsApp;
-- o sistema gera a **escala** (plantão, rotas da tarde e da madrugada, apoio e backup) e atribui as **rotas** com os passageiros;
-- o **administrador** acompanha e ajusta tudo por um **app mobile**.
+- a **escala** sai por um de dois sistemas, ligados ou desligados pelo admin: **joinhas** (motoristas reagem com 👍 no grupo) ou **rotativa** (rodízio diário com ordem permanente);
+- o sistema atribui as **rotas** da tarde e da madrugada e publica as **listas gerais** (ida e volta, ✅ para quem pediu);
+- **passageiros** pedem a corrida no grupo (`@solicitação ida 25 04h00`);
+- **motoristas** confirmam, liberam e assumem corridas pelo **app dos motoristas** (push com som);
+- o **administrador** acompanha e ajusta tudo pelo **app de gestão**.
 
 | | |
 |---|---|
 | **Back-end** (`whatsappBot/`) | Node.js · Express 5 · TypeScript · TypeORM · MySQL 8 · Redis 7 · Baileys · node-cron · pino |
-| **App** (`jcha_app/`) | React Native · Expo · TypeScript · Axios |
+| **App de gestão** (`jcha_app/`) | React Native · Expo · TypeScript · Axios |
+| **App dos motoristas** (`motorista_app/`) | React Native · Expo · expo-notifications (push) |
 | **Microsserviço** (`auditoria/`) | Node.js · Express 5 · TypeScript · mysql2 · ioredis: histórico de eventos com banco próprio |
 | **Infra** | Docker Compose · Nginx (proxy reverso/TLS) · GitHub Actions |
 
@@ -17,7 +20,8 @@ O Moove automatiza a operação de transporte de funcionários de empresas clien
 
 ```mermaid
 flowchart LR
-    App[📱 App Expo] -->|HTTPS| NG[Nginx]
+    App[📱 App de gestão] -->|HTTPS| NG[Nginx]
+    AppM[📱 App dos motoristas] -->|HTTPS| NG
     NG --> API[API + Bot<br/>monólito modular]
     API --> DB[(MySQL)]
     API --> RD[(Redis<br/>cache + Pub/Sub)]
@@ -37,10 +41,12 @@ git clone --recurse-submodules https://github.com/123JChaves/app-moove.git
 cd app-moove
 cp .env.example .env            # preencha as variáveis
 npm install                     # husky (hooks de commit/push)
-npm run docker:tudo             # db + redis + backend + db-auditoria + auditoria + nginx
+npm run docker:tudo:tunnel      # todos os containers, inclusive o app Expo (QR Code pelo túnel)
 npm run docker:health           # {"status":"UP", ...}
-npm run docker:frontend            # (opcional) app Expo na porta 8081
+npm run docker:qrcode           # mostra o QR Code do Expo
+npm run ngrok                   # URL pública fixa da API para o celular
 ```
+Entre no app com o **e-mail e a senha do administrador** (tabela `administrador`).
 Na primeira execução, leia o QR Code do WhatsApp em `npm run docker:logs`.
 
 ### Local (sem Docker)
@@ -67,11 +73,25 @@ Entrada da aplicação: **`http://127.0.0.1:8080`** (Nginx). A porta 8080 é usa
 | 1 | `npm run docker:infra` | MySQL, Redis e MySQL da auditoria, em segundo plano |
 | 2 | `npm run docker:backend` | API + WhatsApp |
 | 3 | `npm run docker:auditoria` | Microsserviço de auditoria |
-| 4 | `npm run docker:nginx` | Proxy na porta 80, em segundo plano |
-| 5 | `npm run docker:ngrok` | Túnel para o app Android (aponta para a porta 80) |
-| 6 | `npm run docker:frontend` | App Expo |
+| 4 | `npm run docker:nginx` | Proxy na porta 8080, em segundo plano |
+| 5 | `npm run ngrok` | Túnel da API com URL fixa (a mesma de `EXPO_PUBLIC_IP_ONE`), aponta para a porta 8080 |
+| 6 | `npm run docker:frontend` | App de gestão Expo (rede local, usa `REACT_NATIVE_PACKAGER_HOSTNAME`) |
+| 7 | `npm run docker:motorista` | App dos motoristas Expo (porta 8082) |
 
-Outros: `docker:parar`, `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:rebuild` (após mudar código ou dependências).
+**Subir tudo de uma vez, com ou sem túnel do Expo:**
+
+| Comando | Como sobe | App Expo |
+|---|---|---|
+| `npm run docker:tudo` | segundo plano | rede local (celular no mesmo Wi-Fi, IP do PC no `.env`) |
+| `npm run docker:tudo:tunnel` | segundo plano | túnel ngrok (funciona em qualquer rede) |
+| `npm run docker:iniciar` | uma janela por serviço | rede local |
+| `npm run docker:iniciar:tunnel` | uma janela por serviço | túnel ngrok |
+| `npm run docker:frontend:tunnel` | só o app de gestão | túnel ngrok |
+| `npm run docker:motorista:tunnel` | só o app dos motoristas | túnel ngrok |
+
+Nos modos em segundo plano, veja o QR Code com `npm run docker:qrcode`. O túnel é definido em `docker-compose.tunnel.yml` (`expo start --tunnel ngrok`, sem login na conta Expo).
+
+Outros: `docker:parar` e `docker:down` (incluem os dois apps), `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:logs:frontend`, `docker:logs:motorista`, `docker:reiniciar:backend|frontend|motorista`, `docker:relogio` e `docker:relogio:corrigir` (relógio do Docker), `docker:rebuild` (após mudar dependências), `motorista:apk` (app instalável dos motoristas pelo EAS).
 
 ### Modo 2 – SEM containers (direto no Windows)
 Pré-requisitos: MySQL do XAMPP ligado na 3306 e `npm run local:install` feito uma vez.

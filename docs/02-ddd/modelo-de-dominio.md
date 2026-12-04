@@ -123,13 +123,17 @@ Os value objects acima ainda aparecem como tipos primitivos nas entidades TypeOR
 |---|---|---|
 | **Rota** | **Aggregate Root** | Contém a ordem dos passageiros (`ordem_na_rota`) e as empresas atendidas. Invariante: ordens sequenciais 1..N sem repetição (`vincularPassageirosARota`) |
 | ListaRota | Entity | Agrupa rotas por turno |
-| **SolicitacaoCorrida** | **Aggregate Root** | Única por (passageiro, dataViagem, tipoTurno) |
+| **SolicitacaoCorrida** | **Aggregate Root** | Única por (passageiro, dataViagem, tipoTurno IDA/VOLTA). Situação NORMAL → DISPONIVEL → ASSUMIDA; só o motorista atual confirma, avisa ou libera; assumir é atômico (o primeiro leva); motorista com aceite bloqueado não reassume |
+| RotaLiberadaDia | Entity | Única por (rota, dataViagem, tipoTurno). LIBERADA: pedidos novos ficam disponíveis; ASSUMIDA: vão para quem assumiu |
+| ResponsavelRotaDia | Entity | Troca manual do motorista da rota no dia; não altera a escala |
+| EscalaRotativaDia, EscalaRotativaBase | Entities | Escala rotativa por dia de publicação; a base guarda a ordem permanente (gira uma posição por dia) |
+| BloquinhoEnviado | Entity | No máximo 2 envios por motorista por dia |
 | TurnoRota, Horario | Value Objects | — |
 
 ### BC3 – Cadastros
 | Elemento | Tipo | Invariantes |
 |---|---|---|
-| **Motorista** | Aggregate Root | `whatsAppLid` único; nome sanitizado; `ativo` controla a entrada na fila |
+| **Motorista** | Aggregate Root | `whatsAppLid` único; nome sanitizado; `ativo` controla a entrada na fila; na rotativa só entra com `podeFazerRota`; `backupPermanente`; senha do app (bcrypt, nunca sai nas consultas) |
 | **Passageiro** | Aggregate Root | Telefone e LID únicos; obrigatoriamente com endereço e empresa |
 | **Empresa** | Aggregate Root | CNPJ válido e único |
 | Endereco | Entity (Shared Kernel com BC6) | Candidato a Value Object |
@@ -149,5 +153,10 @@ Os value objects acima ainda aparecem como tipos primitivos nas entidades TypeOR
 | `moove.motorista.alterado` | Cadastro, edição, ativação/inativação, vínculo de LID ou exclusão | `MotoristaService.aposAlteracao` |
 | `moove.passageiro.alterado` | Cadastro, edição, ativação/inativação ou exclusão | `PassageiroService.aposAlteracao` |
 | `moove.escala.gerada` | Escala gerada ou refeita pelo app | `routes/RotasWhatsApp.ts` |
+| `moove.escala_rotativa.gerada`, `moove.sistema_escala.alterado` | Escala rotativa gravada; joinha/rotativa ligada ou desligada | `EscalaRotativaService`, `SistemasDeEscala` |
+| `moove.responsavel.alterado` | Troca manual do motorista da rota no dia | `ResponsavelDoDiaService` |
+| `moove.solicitacao.criada`, `moove.solicitacao.cancelada` | Pedido ou cancelamento do passageiro | `SolicitacaoPorWhatsApp` |
+| `moove.corrida.disponivel`, `.assumida`, `.confirmada`, `.aceite_bloqueado` | Split da corrida e confirmação do motorista | `CorridaService` |
+| `moove.rota_dia.liberada`, `moove.rota_dia.assumida` | Rota toda liberada ou assumida no dia | `CorridaService` |
 
 Detalhes: [mensageria-pubsub.md](../06-backend-avancado/mensageria-pubsub.md)
