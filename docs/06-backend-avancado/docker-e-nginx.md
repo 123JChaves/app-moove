@@ -30,7 +30,7 @@ flowchart LR
 | `db-auditoria` | `mysql:8.0` (buffer pool 64 MB) | `expose 3306` (interna) | `mysqladmin ping` | — |
 | `auditoria` (**microsserviço**) | build `auditoria/Dockerfile` (multi-stage, usuário `node`) | `expose 8090` (interna) | `HEALTHCHECK` na imagem (`/auditoria/health`) | `db-auditoria` e `redis` **healthy** (não depende do `backend`) |
 | `nginx` | `nginx:alpine` | **`${NGINX_HTTP_PORT}:80`, `${NGINX_HTTPS_PORT}:443`** | — | `backend` |
-| `frontend` | build `Dockerfile.frontend` | `8081` | — | perfil `front` (opcional) |
+| `frontend` | build `Dockerfile.frontend` (Expo SDK 58) | `8081` | — | perfil `front`; túnel via `docker-compose.tunnel.yml` |
 
 **Princípio:** só o Nginx publica portas. Banco, cache e API ficam inacessíveis de fora.
 
@@ -61,5 +61,7 @@ docker compose ps                 # estado + health
 npm run docker:logs               # logs de backend, db, redis e nginx
 npm run docker:health                    # readiness pelo Nginx
 docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload   # recarregar config sem downtime
-npm run docker:frontend              # sobe o Expo (perfil front)
+npm run docker:frontend              # sobe o Expo (perfil front, rede local)
+npm run docker:frontend:tunnel       # sobe o Expo pelo túnel (docker-compose.tunnel.yml)
+npm run docker:qrcode                # log do Expo com o QR Code
 ```

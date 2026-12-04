@@ -21,11 +21,17 @@
 
 | Item da rubrica | Entrega | Onde |
 |---|---|---|
-| **Documentação Arquitetural** | Diagrama C4 – Contexto | [01-arquitetura/c4-nivel1-contexto.md](01-arquitetura/c4-nivel1-contexto.md) |
+| **Documentação Arquitetural** | Fluxograma do sistema (o que está feito e o planejado) | [01-arquitetura/fluxograma-sistema.md](01-arquitetura/fluxograma-sistema.md) |
+| | Diagrama C4 – Contexto | [01-arquitetura/c4-nivel1-contexto.md](01-arquitetura/c4-nivel1-contexto.md) |
 | | Diagrama C4 – Containers | [01-arquitetura/c4-nivel2-containers.md](01-arquitetura/c4-nivel2-containers.md) |
 | | Modelo C4 como código (Structurizr DSL) | [01-arquitetura/workspace.dsl](01-arquitetura/workspace.dsl) |
 | | Registro de ADRs (monólito modular × microsserviços etc.) | [adr/](adr/README.md) |
 | | **Microsserviço de Auditoria** (extração justificada) | [adr/0008](adr/0008-microsservico-de-auditoria.md) · [doc](06-backend-avancado/microsservico-auditoria.md) · código em [`auditoria/`](../auditoria/README.md) |
+| | Estrutura do bot e da escala (clean code) | [06-backend-avancado/estrutura-do-bot.md](06-backend-avancado/estrutura-do-bot.md) |
+| | Escala rotativa e liga/desliga dos sistemas de escala | [06-backend-avancado/escala-rotativa.md](06-backend-avancado/escala-rotativa.md) |
+| | Motorista responsável do dia (troca manual, rotativa, joinha) | [06-backend-avancado/responsavel-do-dia.md](06-backend-avancado/responsavel-do-dia.md) |
+| | Solicitação de corrida e split (liberar, assumir, bloquear aceite) | [06-backend-avancado/solicitacao-e-split.md](06-backend-avancado/solicitacao-e-split.md) |
+| | App dos motoristas (login, push, confirmar, liberar, assumir, embarques) | [06-backend-avancado/app-dos-motoristas.md](06-backend-avancado/app-dos-motoristas.md) |
 | | Quality Scenarios (desempenho, disponibilidade...) | [01-arquitetura/quality-scenarios.md](01-arquitetura/quality-scenarios.md) |
 | **Estilos Arquiteturais e DDD** | Subdomínios + Context Map | [02-ddd/context-map.md](02-ddd/context-map.md) |
 | | Bounded Contexts (Escala, Rotas, Cadastros...) | [02-ddd/context-map.md](02-ddd/context-map.md#3-bounded-contexts) |

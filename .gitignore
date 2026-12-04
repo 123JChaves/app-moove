@@ -10,3 +10,5 @@ node_modules
 backups/
 diagnostico.txt
 scripts/_nao-usar-*
+atualizacao-expo.txt
+.tmp-refator/

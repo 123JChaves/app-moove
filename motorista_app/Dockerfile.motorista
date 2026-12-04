@@ -1,0 +1,17 @@
+# App dos motoristas (Expo) — container próprio, separado do app de gestão (jcha_app).
+FROM node:20
+
+WORKDIR /app
+
+COPY package*.json .npmrc ./
+RUN npm install
+
+COPY . .
+
+# Porta própria do Metro (o jcha_app usa a 8081).
+EXPOSE 8082
+
+ENV EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+ENV NODE_ENV=development
+
+CMD ["npx", "expo", "start", "--host", "lan", "--port", "8082"]

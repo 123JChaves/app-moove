@@ -53,7 +53,23 @@ sequenceDiagram
 | Redis cai | Reassinatura automática ao reconectar; `/health/ready` → `DEGRADED` |
 | O serviço inteiro cai | O monólito não percebe. O Nginx retorna 502 **só** em `/auditoria/*` |
 
+## Consulta no app (tela Auditoria)
+
+O app de gestão tem o botão **Auditoria** no menu inicial (`jcha_app/src/app/paginas/auditoria/page.tsx`).
+
+| Recurso da tela | Endpoint consumido |
+|---|---|
+| Total de eventos e filtros por tipo ("Rota alterada (5)") | `GET /auditoria/resumo` |
+| Lista paginada (20 por página, carrega mais ao rolar) | `GET /auditoria/eventos?pagina=&tamanho=&tipo=` |
+| Detalhe do evento (toque no card) | campo `dados` do próprio item |
+
+A tela usa a mesma instância Axios do app (URL do ngrok/Nginx e `Authorization: Bearer` com o token do `/login`). Ela trata `401` (sessão expirada) e `502/503` (microsserviço fora), mostrando que a falha da auditoria **não afeta** o restante do app.
+
 ## Demonstração (roteiro)
+
+**Pelo app:** edite uma rota ou empresa, abra **Auditoria** e puxe a lista para baixo: o evento novo aparece no topo. Em paralelo, `npm run docker:redis:eventos` mostra a mensagem passando pelo Pub/Sub.
+
+**Pela linha de comando:**
 
 ```bash
 npm run docker:rebuild                      # sobe tudo, incluindo db-auditoria e auditoria

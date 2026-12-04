@@ -86,7 +86,11 @@ paths:
   /login:
     post:
       tags: [Autenticação]
-      summary: Autentica um usuário e devolve o JWT
+      summary: Autentica um usuário (ou administrador) e devolve o JWT
+      description: |
+        Confere primeiro a tabela `usuario`. Se as credenciais forem de um registro da tabela
+        `administrador`, o back-end cria/atualiza o usuário vinculado (mesmo e-mail e hash de senha)
+        com o papel ADMIN e emite o mesmo JWT, válido para as rotas protegidas e para `/auditoria/*`.
       security: []
       requestBody:
         required: true
@@ -681,11 +685,425 @@ paths:
       responses:
         "200": { description: Países }
 
+  # ------------------------------------------------------------------ SISTEMAS DE ESCALA (SCRUM-73)
+  /sistemas-escala:
+    get:
+      tags: [Escala rotativa]
+      summary: Mostra quais sistemas de escala estão ligados
+      responses:
+        "200":
+          description: Estado atual
+          content:
+            application/json:
+              schema: { type: object, properties: { JOINHA: { type: boolean }, ROTATIVA: { type: boolean } } }
+        "401": { $ref: "#/components/responses/NaoAutorizado" }
+  /sistemas-escala/{sistema}:
+    put:
+      tags: [Escala rotativa]
+      summary: Liga ou desliga um sistema (fica assim até ser mudado de novo)
+      parameters:
+        - { name: sistema, in: path, required: true, schema: { type: string, enum: [joinha, rotativa] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [ativo], properties: { ativo: { type: boolean } } }
+      responses:
+        "200": { description: Estado atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /escala-rotativa:
+    get:
+      tags: [Escala rotativa]
+      summary: Escala rotativa do dia de publicação (tarde do dia, madrugada do dia seguinte)
+      parameters:
+        - { name: data, in: query, required: false, description: "Dia de publicação AAAA-MM-DD (padrão hoje)", schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Posições do dia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: string, format: date }
+                  itens:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        posicao: { type: integer }
+                        categoria: { type: string, enum: [ROTA, BACKUP, BACKUP_PERMANENTE] }
+                        motorista: { type: object }
+                        rotaTarde: { type: object, nullable: true }
+                        rotaMadrugada: { type: object, nullable: true }
+  /escala-rotativa/refazer:
+    post:
+      tags: [Escala rotativa]
+      summary: Gera de novo a escala do dia com os motoristas atuais
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { data: { type: string, format: date } } } } }
+      responses: { "200": { description: Escala gerada } }
+  /escala-rotativa/ordem:
+    put:
+      tags: [Escala rotativa]
+      summary: Define a ordem do rodízio a partir do dia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [motoristaIds], properties: { data: { type: string, format: date }, motoristaIds: { type: array, items: { type: integer } } } }
+      responses: { "200": { description: Escala com a nova ordem } }
+  /escala-rotativa/publicar:
+    post:
+      tags: [Escala rotativa]
+      summary: Envia no grupo a escala (turno=escala) ou as rotas da madrugada (turno=madrugada)
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { data: { type: string, format: date } } } } }
+      responses: { "200": { description: Enviada } }
+  /motoristas/{id}/backup-permanente:
+    patch:
+      tags: [Escala rotativa]
+      summary: Liga/desliga o backup permanente do motorista (fica fora do rodízio)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [backupPermanente], properties: { backupPermanente: { type: boolean } } } } }
+      responses: { "200": { description: Alterado } }
+
+  # ------------------------------------------------------------------ RESPONSÁVEL DO DIA (SCRUM-74)
+  /responsaveis:
+    get:
+      tags: [Responsável do dia]
+      summary: Motorista responsável por rota no dia de execução (troca manual > rotativa > joinha)
+      parameters:
+        - { name: data, in: query, required: false, description: "Dia de execução AAAA-MM-DD (padrão hoje)", schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Rotas com o responsável e a origem
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    rota: { type: object }
+                    responsavel: { type: object, nullable: true }
+                    origem: { type: string, enum: [MANUAL, ROTATIVA, JOINHA], nullable: true }
+                    daEscala: { type: object, nullable: true }
+    put:
+      tags: [Responsável do dia]
+      summary: Troca manual do motorista da rota no dia (vale sobre qualquer escala)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rotaId, motoristaId]
+              properties:
+                rotaId: { type: integer }
+                motoristaId: { type: integer }
+                data: { type: string, format: date }
+                motivo: { type: string }
+      responses:
+        "200": { description: Lista atualizada do dia }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /responsaveis/{rotaId}:
+    delete:
+      tags: [Responsável do dia]
+      summary: Desfaz a troca manual; a rota volta a seguir a escala
+      parameters:
+        - { name: rotaId, in: path, required: true, schema: { type: integer } }
+        - { name: data, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200": { description: Lista atualizada do dia }
+  /corridas:
+    get:
+      tags: [Corridas]
+      summary: Corridas pedidas no dia, com motorista e situação (NORMAL, DISPONIVEL, ASSUMIDA)
+      parameters:
+        - { name: data, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200": { description: Lista de corridas do dia }
+  /corridas/{id}/liberar:
+    post:
+      tags: [Corridas]
+      summary: Deixa a corrida disponível para qualquer motorista assumir
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Corrida atualizada }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /corridas/{id}/assumir:
+    post:
+      tags: [Corridas]
+      summary: Entrega a corrida disponível a um motorista
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motoristaId]
+              properties:
+                motoristaId: { type: integer }
+      responses:
+        "200": { description: Corrida atualizada }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /corridas/{id}/bloquear-aceite:
+    post:
+      tags: [Corridas]
+      summary: Desfaz o aceite; a corrida volta a ficar disponível e o motorista não pode reassumir
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Corrida atualizada }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /corridas/rotas-liberadas:
+    get:
+      tags: [Corridas]
+      summary: Rotas liberadas no dia (situação, quem assumiu, pedidos esperando)
+      parameters:
+        - { name: data, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200": { description: Lista de rotas liberadas }
+  /corridas/rotas/liberar:
+    post:
+      tags: [Corridas]
+      summary: Libera a rota toda no dia e turno; os pedidos ficam disponíveis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rotaId]
+              properties:
+                rotaId: { type: integer }
+                data: { type: string, format: date }
+                tipoTurno: { type: string, enum: [IDA, VOLTA] }
+      responses:
+        "200": { description: Rotas liberadas do dia }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /corridas/rotas/assumir:
+    post:
+      tags: [Corridas]
+      summary: Entrega a rota liberada a um motorista; os pedidos esperando passam para ele
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rotaId, motoristaId]
+              properties:
+                rotaId: { type: integer }
+                motoristaId: { type: integer }
+                data: { type: string, format: date }
+                tipoTurno: { type: string, enum: [IDA, VOLTA] }
+      responses:
+        "200": { description: Rotas liberadas do dia }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/login:
+    post:
+      tags: [App dos motoristas]
+      summary: Login do motorista (telefone do WhatsApp + senha definida pelo admin)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telefone, senha]
+              properties:
+                telefone: { type: string }
+                senha: { type: string }
+      responses:
+        "200": { description: "{ token, motorista }" }
+        "401": { description: Telefone ou senha incorretos }
+  /app-motorista/eu:
+    get:
+      tags: [App dos motoristas]
+      summary: Motorista logado
+      security: [{ tokenMotorista: [] }]
+      responses:
+        "200": { description: "{ id, nome }" }
+  /app-motorista/push-token:
+    put:
+      tags: [App dos motoristas]
+      summary: Registra ou apaga (null) o token de push do Expo
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token: { type: string, nullable: true }
+      responses:
+        "204": { description: Registrado }
+  /app-motorista/dia:
+    get:
+      tags: [App dos motoristas]
+      summary: Meu dia (ida) — rotas e corridas do motorista
+      security: [{ tokenMotorista: [] }]
+      parameters:
+        - { name: data, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "{ data, rotas, avulsas }" }
+  /app-motorista/disponiveis:
+    get:
+      tags: [App dos motoristas]
+      summary: Corridas e rotas (ida) que o motorista pode assumir
+      security: [{ tokenMotorista: [] }]
+      parameters:
+        - { name: data, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "{ corridas, rotas }" }
+  /app-motorista/corridas/confirmar:
+    post:
+      tags: [App dos motoristas]
+      summary: Confirma corridas; o bot anuncia no grupo dos passageiros
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: integer } }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/corridas/liberar:
+    post:
+      tags: [App dos motoristas]
+      summary: Libera corridas (todas da rota = rota toda)
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: integer } }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/corridas/assumir:
+    post:
+      tags: [App dos motoristas]
+      summary: Assume corridas disponíveis
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: integer } }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/rotas/liberar:
+    post:
+      tags: [App dos motoristas]
+      summary: Libera a rota toda no dia (ida)
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rotaId]
+              properties:
+                rotaId: { type: integer }
+                data: { type: string, format: date }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/rotas/assumir:
+    post:
+      tags: [App dos motoristas]
+      summary: Assume a rota liberada (ida)
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rotaId]
+              properties:
+                rotaId: { type: integer }
+                data: { type: string, format: date }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/embarques:
+    post:
+      tags: [App dos motoristas]
+      summary: Publica os horários de embarque no grupo dos passageiros
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [embarques]
+              properties:
+                embarques:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      corridaId: { type: integer }
+                      horario: { type: string, example: "03:10" }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /motoristas/{id}/senha-app:
+    put:
+      tags: [Motoristas]
+      summary: Define a senha do app dos motoristas (gestão)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [senha]
+              properties:
+                senha: { type: string, minLength: 6 }
+      responses:
+        "204": { description: Senha definida }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+
 security:
   - bearerAuth: []
 
 components:
   securitySchemes:
+    tokenMotorista:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token do app dos motoristas (POST /app-motorista/login). Não vale nas rotas de gestão.
     bearerAuth:
       type: http
       scheme: bearer

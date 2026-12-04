@@ -197,6 +197,30 @@ services:
     profiles:
       - front
 
+  # 🚐 APP DOS MOTORISTAS (Expo) — pasta e container próprios, separado do app de gestão
+  motorista_app:
+    build:
+      context: ./motorista_app
+      dockerfile: Dockerfile.motorista
+    container_name: jcha_motorista_app
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./motorista_app:/app
+      - /app/node_modules
+    environment:
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${REACT_NATIVE_PACKAGER_HOSTNAME}
+      # URL do back-end (Nginx) vista pelo celular: a do ngrok fixo por padrão
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL_MOTORISTA:-https://scrap-ambiguity-tinsmith.ngrok-free.dev}
+    stdin_open: true
+    tty: true
+    networks:
+      - app_network
+    profiles:
+      - front
+      - motorista
+
 networks:
   app_network:
     driver: bridge

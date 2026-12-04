@@ -103,7 +103,7 @@ Preencha o post-mortem **sem culpados** no Jira (item do tipo Incidente):
 O núcleo (escala, rotas, bot) **não é afetado**. Não é emergência.
 ```bash
 docker compose ps auditoria db-auditoria
-curl -s http://localhost/auditoria/health/ready | jq      # mysqlAuditoria / redis / dlqPendentes
+curl -s http://127.0.0.1:8080/auditoria/health/ready | jq      # mysqlAuditoria / redis / dlqPendentes
 docker compose logs --tail 100 auditoria | grep -E '"nivel":"(error|fatal)"'
 ```
 | Situação | Ação |
@@ -112,6 +112,17 @@ docker compose logs --tail 100 auditoria | grep -E '"nivel":"(error|fatal)"'
 | `mysqlAuditoria: DOWN` | `docker compose restart db-auditoria`. Os eventos ficam na DLQ e são reprocessados sozinhos (ou `POST /auditoria/dlq/reprocessar`) |
 | `dlqPendentes` alto e banco UP | Verifique nos logs o motivo (`☠️ Evento enviado para a DLQ`) e reprocesse |
 | Lacuna no histórico | Eventos publicados enquanto o serviço estava fora **não são recuperáveis** (Pub/Sub at-most-once). Registre no post-mortem; a evolução para Redis Streams é o item SCRUM-51 |
+
+## 10. App não entra ou não abre – SEV-3
+| Sintoma | Ação |
+|---|---|
+| "Email ou Senha inválidos" no app | Use o e-mail/senha do **administrador**. Confira o registro em `whatsapp_bot.administrador` (DBeaver `127.0.0.1:3307`). Contingência: `docker compose exec backend node scripts/criar-usuario-admin.js "Nome" email senha cpf` |
+| Tela **Auditoria** mostra "serviço fora do ar" | Seção 9 (o restante do app segue funcionando) |
+| Tela **Auditoria** mostra "Sessão expirada" | Sair e entrar de novo (token de 8 h) |
+| Front reiniciando com "not logged in to your Expo account" | Use os scripts `*:tunnel` (usam `--tunnel ngrok`, sem login) |
+| QR Code abre mas não carrega (modo rede local) | IP do PC mudou: `ipconfig` e ajuste `REACT_NATIVE_PACKAGER_HOSTNAME` no `.env`, ou use `npm run docker:tudo:tunnel` |
+| Expo Go pede outro SDK | O app está no SDK 58; atualize o Expo Go no celular |
+| API não responde pelo celular | `npm run ngrok` (URL fixa igual a `EXPO_PUBLIC_IP_ONE`) e `npm run docker:health` |
 
 ## Contatos
 | Papel | Responsável | Contato |
