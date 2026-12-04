@@ -12,7 +12,8 @@ C4Container
     System_Ext(whatsapp, "WhatsApp", "Plataforma de mensagens")
 
     System_Boundary(moove, "Moove (docker compose / rede app_network)") {
-        Container(app, "App Mobile", "React Native + Expo, TypeScript, Axios", "Telas de cadastro, escala, rotas da tarde/madrugada, plantões e auditoria.")
+        Container(app, "App de gestão", "React Native + Expo, TypeScript, Axios", "Telas de cadastro, escalas (joinha e rotativa), responsáveis, corridas, plantões e auditoria.")
+        Container(appMotorista, "App dos motoristas", "React Native + Expo, expo-notifications", "Meu dia, disponíveis, confirmar/avisar/liberar/assumir, bloquinho e embarques; push com som.")
         Container(nginx, "Proxy Reverso", "Nginx (alpine)", "TLS, rate limit, bloqueio de navegação direta, Correlation ID, WebSocket, logs JSON.")
         Container(api, "API + Bot (monólito modular)", "Node.js 20, Express 5, TypeORM, Baileys, node-cron", "REST API, regras de escala, bot do WhatsApp, jobs agendados, health/metrics.")
         ContainerDb(mysql, "Banco relacional", "MySQL 8", "Cadastros, filas de joinhas, atribuições, solicitações, RBAC.")
@@ -39,9 +40,10 @@ C4Container
 
 | Container | Tecnologia | Responsabilidade | Porta / exposição |
 |---|---|---|---|
-| **frontend** (`jcha_app`) | Expo SDK 58, React Native 0.88, TypeScript | Interface do administrador (inclui a tela Auditoria) | `8081` (Metro), perfil `front` |
+| **frontend** (`jcha_app`) | Expo SDK 58, React Native 0.88, TypeScript | Interface do administrador (Escalas, Responsáveis, Corridas, Auditoria…) | `8081` (Metro), perfil `front` |
+| **motorista_app** | Expo SDK 58, React Native 0.88, expo-notifications | App dos motoristas (token próprio, API `/app-motorista/*`, push pelo Expo) | `8082` (Metro), perfis `front` e `motorista` |
 | **nginx** | `nginx:alpine` | Única porta de entrada; TLS (`nginx/certs`), rate limit 20 req/s por IP, bloqueio de acesso direto pelo navegador, propagação de `X-Request-Id`, `/health` público, `/metrics` só na rede interna | `${NGINX_HTTP_PORT}:80`, `${NGINX_HTTPS_PORT}:443` |
-| **backend** (`whatsappBot`) | Node 20, Express 5, TypeORM 0.3, Baileys 7, pino, ioredis | REST API, bot do WhatsApp, cron (geração de escala às 20:25, banimentos às 20:05, rotas da madrugada às 16:00), RBAC/JWT | `8085` apenas na rede interna (`expose`) |
+| **backend** (`whatsappBot`) | Node 20, Express 5, TypeORM 0.3, Baileys 7, pino, ioredis | REST API, bot do WhatsApp, cron (joinhas: escala 20:25, largada 20:05, espelho da madrugada 16:00; rotativa: escala 09:00, lista da tarde 10:00, lista da madrugada 16:00), RBAC/JWT | `8085` apenas na rede interna (`expose`) |
 | **db** | MySQL 8.0 | Persistência transacional | `3306` apenas interno, volume `db_data` |
 | **redis** | Redis 7 alpine | Cache distribuído (LRU, 128 MB, sem persistência) + barramento Pub/Sub | `6379` apenas interno |
 | **auditoria** (`auditoria/`) – **microsserviço** | Node 20, Express 5, mysql2, ioredis, pino | Consome `moove.*`, grava o histórico de forma idempotente, API `/auditoria/*` com JWT, DLQ, retenção de 180 dias | `8090` apenas interno |

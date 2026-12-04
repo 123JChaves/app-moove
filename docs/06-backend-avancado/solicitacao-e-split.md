@@ -4,6 +4,8 @@ Cada pedido do passageiro vira uma **corrida individual** (tabela `solicitacao_c
 
 ## Pedido do passageiro (grupo de passageiros)
 
+O passageiro informa só **ida** ou **volta**: a rota (tarde ou madrugada) é a do cadastro dele. Nas duas rotas há ida e volta, com marcações separadas.
+
 | Comando | Efeito |
 |---|---|
 | `@solicitação ida 25 04h00` | Pede a ida do dia 25, chegando no trabalho às 04h00 |
@@ -33,7 +35,9 @@ O motorista **não usa comandos no WhatsApp**: confirma, libera e assume pelo ap
 
 | Ação no app | Efeito |
 |---|---|
-| **Confirmar** (um ou vários passageiros) | O bot anuncia no grupo dos passageiros: "O motorista *X* confirmou a viagem…", com ✅ e o horário de cada um |
+| **Confirmar** (um, vários ou **Marcar todos**) | Grava a confirmação, sem mensagem |
+| **Avisar no grupo** (confirmados escolhidos) | O bot manda **uma** mensagem no grupo dos passageiros: "O motorista *X* confirmou a viagem…", com ✅ e o horário de cada um |
+| **Bloquinho** | Ver [app-dos-motoristas.md](app-dos-motoristas.md): ✅/❌ da rota no privado do motorista, até 2 por dia |
 | **Liberar / abrir mão** de 1, 2, 3 passageiros ou de todos | Todos os passageiros dele na rota e turno = **rota toda liberada**; vai um anúncio só no grupo dos motoristas |
 | **Assumir** (uma ou várias corridas disponíveis) | O primeiro leva (transação com trava de linha) |
 
@@ -60,7 +64,7 @@ Tabela `rota_liberada_dia` (rotaId, dataViagem, tipoTurno, situacao `LIBERADA`|`
 | Evento | Quem é avisado |
 |---|---|
 | Nova solicitação / cancelamento | Motorista que atende: push no app + privado no WhatsApp ("confirme ou libere pelo app") |
-| Corrida confirmada | Passageiros, no grupo deles (uma mensagem por grupo, dia e turno) |
+| Motorista toca "Avisar no grupo" | Passageiros, no grupo deles (uma mensagem por grupo, dia e turno) |
 | Corrida disponível | Grupo dos motoristas, administradores (privado) e evento para o app dos motoristas |
 | Corrida assumida | Passageiro (no grupo dele, com menção) e grupo dos motoristas |
 | Aceite bloqueado | Motorista bloqueado (privado), passageiro ("motorista sendo definido") e novo anúncio de disponível |

@@ -14,7 +14,7 @@ Para cada rota e dia, o sistema consulta, nesta ordem, e para no primeiro que en
 | 2 | **Escala rotativa** | se estiver ligada: tarde de D ← escala publicada em D; madrugada de D ← escala publicada em D-1 |
 | 3 | **Escala por joinhas** | se estiver ligada: tarde de D ← lista de D-1; madrugada de D ← lista de D-2 (inclui a vaga do apoio) |
 
-Com as duas escalas ligadas, a rotativa tem prioridade. A troca manual também aparece nos espelhos publicados no grupo (tarde, madrugada e a mensagem das 16h02 da rotativa).
+Com as duas escalas ligadas, a rotativa tem prioridade. A troca manual também aparece nos espelhos publicados no grupo (espelhos das joinhas e as listas gerais das rotas da rotativa, às 10h00 e 16h00).
 
 ```mermaid
 flowchart LR

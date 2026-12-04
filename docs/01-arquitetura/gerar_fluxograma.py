@@ -55,7 +55,7 @@ add('<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" 
     '<marker id="pp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9E9E9E"/></marker></defs>')
 add(f'<rect width="{W}" height="{H}" fill="#FFFFFF"/>')
 add('<text x="40" y="44" font-size="26" font-weight="700" fill="#111">Moove — fluxograma do sistema</text>')
-add('<text x="40" y="68" font-size="14" fill="#666">Arquitetura e fluxos principais · situação em 25/11/2026 (entrega da Sprint 5 · v1.1.0)</text>')
+add('<text x="40" y="68" font-size="14" fill="#666">Arquitetura e fluxos principais · situação em 04/12/2026 (Sprint 6 · v1.2.0 em andamento)</text>')
 
 # ---------------- grupos ----------------
 grupo(30, 90, 1250, 120, "QUEM USA O SISTEMA")
@@ -67,17 +67,17 @@ grupo(30, 730, 1250, 130, "MICROSSERVIÇOS")
 # ---------------- nós ----------------
 Y1, Y2, Y3, Y4, Y5 = 120, 258, 420, 615, 765
 box(C[1], Y1, ["Motoristas", "grupo do WhatsApp"], FEITO)
-box(C[2], Y1, ["Passageiros", "WhatsApp (pedido pelo grupo)"], PARCIAL)
+box(C[2], Y1, ["Passageiros", "@solicitação ida/volta no grupo"], FEITO)
 box(C[3], Y1, ["Administrador", "App de gestão (Expo)"], FEITO)
-box(C[4], Y1, ["App do motorista", "notificações e respostas"], PLAN)
+box(C[4], Y1, ["App do motorista", "confirma · libera · push com som"], FEITO)
 
 box(C[3], Y2, ["ngrok", "URL pública da API"], FEITO, w=220)
 box(C[4], Y2, ["Nginx :8080", "proxy · rate limit · X-Request-Id"], FEITO)
 
 box(C[1], Y3, ["Bot WhatsApp", "Baileys · comandos @ · reações"], FEITO)
-box(C[2], Y3, ["Cron 20:25", "gera a escala do dia"], FEITO)
+box(C[2], Y3, ["Crons", "joinha 20:25 · rotativa 09/10/16h"], FEITO)
 box(C[3], Y3, ["API REST", "login JWT · RBAC · cadastros"], FEITO)
-box(C[4], Y3, ["Solicitações de corrida", "prazo · lembrete · cancelamento"], PLAN)
+box(C[4], Y3, ["Corridas e split", "ida/volta · listas · bloquinho"], FEITO)
 
 box(C[1], Y4, ["MySQL", "whatsapp_bot"], FEITO, cil=True)
 box(C[2], Y4, ["Redis · cache-aside", "TTL + invalidação"], FEITO, cil=True)
@@ -86,7 +86,7 @@ box(C[4], Y4, ["Redis Streams", "entrega garantida (ACK)"], PLAN)
 
 box(C[2], Y5, ["MySQL", "moove_auditoria"], FEITO, cil=True)
 box(C[3], Y5, ["Auditoria :8090", "idempotente · DLQ · JWT"], FEITO)
-box(C[4], Y5, ["Notificações push", "microsserviço (Expo Push)"], PLAN)
+box(C[4], Y5, ["Notificações push", "hoje no back-end (Expo Push)"], PARCIAL)
 
 B = BH  # altura
 # ---------------- setas ----------------
@@ -94,11 +94,11 @@ seta([(C[1], Y1 + B), (C[1], Y3)], "1 · reage (joinha)\nna mensagem do dia", rx
 seta([(C[2] - 60, Y1 + B), (C[1] + 60, Y3)], "@solicitacao", rx=C[2] - 95, ry=Y1 + B + 140)
 seta([(C[3], Y1 + B), (C[3], Y2)], "HTTPS", rx=C[3] + 8, ry=Y1 + B + 30, anc="start")
 seta([(C[3] + 110, Y2 + B / 2), (C[4] - BW / 2, Y2 + B / 2)])
-seta([(C[4], Y1 + B), (C[4], Y2)], "HTTPS (v2.0)", plan=True, rx=C[4] + 8, ry=Y1 + B + 30, anc="start")
+seta([(C[4], Y1 + B), (C[4], Y2)], "HTTPS /app-motorista", rx=C[4] + 8, ry=Y1 + B + 30, anc="start")
 seta([(C[4] - 40, Y2 + B), (C[3] + 40, Y3)], "/ (API)", rx=C[4] - 160, ry=Y2 + B + 30)
 seta([(C[2] - BW / 2, Y3 + B / 2), (C[1] + BW / 2, Y3 + B / 2)], "4 · publica", rx=(C[1] + C[2]) / 2, ry=Y3 + B / 2 - 14)
 seta([(C[1] + 30, Y3 + B + 0), (C[1] + 30, Y3 + B + 50), (C[4] - 60, Y3 + B + 50), (C[4] - 60, Y3 + B)],
-     "pedido no privado (v2.0)", plan=True, rx=C[3] - 20, ry=Y3 + B + 45)
+     "pedido no grupo · avisos (fila 20 s)", rx=C[3] - 20, ry=Y3 + B + 45)
 
 seta([(C[1] - 30, Y3 + B), (C[1] - 30, Y4)], "2 · fila", rx=C[1] - 38, ry=Y3 + B + 30, anc="end")
 seta([(C[2] - 70, Y3 + B), (C[1] + 70, Y4)], "3 · escala", rx=C[2] - 150, ry=Y4 - 45)
@@ -117,7 +117,7 @@ seta([(C[4] + BW / 2, Y2 + B / 2 + 12), (1250, Y2 + B / 2 + 12), (1250, 900), (C
      "/auditoria/*  (tela Auditoria no app)", rx=1000, ry=916)
 # Notificações -> App do motorista (lateral)
 seta([(C[4] + BW / 2, Y5 + B / 2), (1265, Y5 + B / 2), (1265, Y1 + B / 2), (C[4] + BW / 2, Y1 + B / 2)],
-     "push", plan=True, rx=1258, ry=Y5 - 10, anc="end")
+     "push", rx=1258, ry=Y5 - 10, anc="end")
 
 # ---------------- legenda ----------------
 ly = 950
@@ -126,11 +126,11 @@ def leg(x, st, t):
     d = f' stroke-dasharray="{st["dash"]}"' if st["dash"] else ""
     add(f'<rect x="{x}" y="{ly+14}" width="34" height="22" rx="5" fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="2"{d}/>')
     add(f'<text x="{x+44}" y="{ly+30}" font-size="13" fill="#333">{escape(t)}</text>')
-leg(40, FEITO, "Concluído (v0.1 → v1.1, até 24/11/2026)")
-leg(420, PARCIAL, "Parcial (pedido só pelo grupo)")
+leg(40, FEITO, "Concluído (até 04/12/2026)")
+leg(420, PARCIAL, "Parcial (push sai do back-end)")
 leg(720, PLAN, "Planejado — fase final (v1.2 → v2.0, até 30/04/2027)")
 add(f'<text x="40" y="{ly+68}" font-size="12" fill="#777">Setas contínuas: fluxo em produção · setas tracejadas: fluxo planejado. Números 1–6 = fluxo diário da escala (ao lado).</text>')
-add(f'<text x="40" y="{ly+88}" font-size="12" fill="#777">Infra: Docker Compose (db, redis, backend, db-auditoria, auditoria, nginx, frontend) · CI/CD GitHub Actions · Jira SCRUM (70 itens, 7 releases).</text>')
+add(f'<text x="40" y="{ly+88}" font-size="12" fill="#777">Infra: Docker Compose (db, redis, backend, db-auditoria, auditoria, nginx, frontend, motorista_app) · CI/CD GitHub Actions · Jira SCRUM (76 itens, 7 releases).</text>')
 
 # ---------------- painel lateral: fluxogramas ----------------
 def painel(x, y, titulo, passos, st, plan):
@@ -158,14 +158,14 @@ painel(PX, 90, "Fluxo diário da escala  —  CONCLUÍDO", [
     ("Evento moove.escala.gerada", "publicado no Redis Pub/Sub"),
     ("Auditoria registra o evento", "consulta na tela Auditoria do app"),
 ], FEITO, False)
-painel(PX, 560, "Solicitação de corrida  —  PLANEJADO (v2.0)", [
-    ("Passageiro pede ida ou volta", "mensagem no privado do WhatsApp"),
-    ("Bot valida prazo e registra", "confirma rota, horário e motorista"),
-    ("Evento moove.solicitacao.criada", "Redis Streams com entrega garantida"),
-    ("Push para o app do motorista", "microsserviço de notificações"),
-    ("Motorista responde no app", "aceito · a caminho · cheguei · não posso"),
-    ("Bot repassa ao passageiro", "resposta chega no WhatsApp"),
-], PLAN, True)
+painel(PX, 560, "Solicitação de corrida  —  CONCLUÍDO (v1.2)", [
+    ("Passageiro pede ida ou volta", "@solicitação ida 25 04h00 no grupo"),
+    ("Bot registra e responde", "fila de 20 s · evento moove.solicitacao.criada"),
+    ("Motorista é avisado", "push com som no app + privado"),
+    ("Motorista confirma, libera ou assume", "corrida ou rota toda · admin bloqueia aceite"),
+    ("Avisa no grupo · embarques · bloquinho", "confirmação e horários para os passageiros"),
+    ("Listas gerais 10h00 / 16h00", "ida e volta · ✅ quem pediu · admin republica"),
+], FEITO, False)
 
 add('</svg>')
 open('fluxograma-sistema.svg', 'w', encoding='utf-8').write("\n".join(out))

@@ -50,8 +50,8 @@ flowchart LR
 - `@sistema`: mostra o que está ligado
 - `@sistema joinha ligar|desligar` e `@sistema rotativa ligar|desligar`
 - `@rotativa [dia]`: escala publicada no dia (sem dia: hoje)
-- `@rotativa_madrugada [dia]`: rotas da madrugada seguinte com os motoristas
-- `@refazer_rotativa [dia]`: gera de novo (depois de ativar/inativar motoristas)
+- `@lista_tarde [dia]` / `@lista_madrugada [dia]`: listas gerais das rotas (ida e volta) no grupo dos motoristas (`@rotativa_madrugada` continua como atalho da madrugada)
+- `@refazer_rotativa [dia]`: reatribui as rotas do dia mantendo a ordem (a ordem permanente se organiza no app)
 - `@backup_permanente @Motorista`: liga/desliga o backup permanente
 
 **App de gestão → Escalas**: chaves dos dois sistemas, escala por dia de publicação (‹ ›) com as datas de execução, 🛡️ para o backup permanente, **Organizar escala**, **Reatribuir rotas** e **Publicar no grupo**.

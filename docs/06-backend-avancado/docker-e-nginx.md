@@ -1,6 +1,6 @@
 # Orquestração com Docker Compose e Nginx como proxy reverso
 
-> Arquivos: [`docker-compose.yml`](../../docker-compose.yml), [`nginx/nginx.conf`](../../nginx/nginx.conf), `whatsappBot/Dockerfile.backend`, `jcha_app/Dockerfile.frontend`
+> Arquivos: [`docker-compose.yml`](../../docker-compose.yml), [`nginx/nginx.conf`](../../nginx/nginx.conf), `whatsappBot/Dockerfile.backend`, `jcha_app/Dockerfile.frontend`, `motorista_app/Dockerfile.motorista`
 
 ## Topologia
 
@@ -16,6 +16,7 @@ flowchart LR
         AU -->|3306| DA[(db-auditoria – MySQL 8)]
     end
     FE[frontend – Expo :8081<br/>profile: front] -.-> NG
+    MA[motorista_app – Expo :8082<br/>profiles: front, motorista] -.-> NG
     DB --- V1[(volume db_data)]
     BE --- V2[(volume backend_uploads)]
 ```
@@ -30,7 +31,8 @@ flowchart LR
 | `db-auditoria` | `mysql:8.0` (buffer pool 64 MB) | `expose 3306` (interna) | `mysqladmin ping` | — |
 | `auditoria` (**microsserviço**) | build `auditoria/Dockerfile` (multi-stage, usuário `node`) | `expose 8090` (interna) | `HEALTHCHECK` na imagem (`/auditoria/health`) | `db-auditoria` e `redis` **healthy** (não depende do `backend`) |
 | `nginx` | `nginx:alpine` | **`${NGINX_HTTP_PORT}:80`, `${NGINX_HTTPS_PORT}:443`** | — | `backend` |
-| `frontend` | build `Dockerfile.frontend` (Expo SDK 58) | `8081` | — | perfil `front`; túnel via `docker-compose.tunnel.yml` |
+| `frontend` | build `Dockerfile.frontend` (Expo SDK 58) | `8081` | — | app de gestão; perfil `front`; túnel via `docker-compose.tunnel.yml` |
+| `motorista_app` | build `Dockerfile.motorista` (Expo SDK 58) | `8082` | — | app dos motoristas; perfis `front` e `motorista`; túnel via `docker-compose.tunnel.yml`; `EXPO_PUBLIC_API_URL` = URL do ngrok |
 
 **Princípio:** só o Nginx publica portas. Banco, cache e API ficam inacessíveis de fora.
 
@@ -63,5 +65,17 @@ npm run docker:health                    # readiness pelo Nginx
 docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload   # recarregar config sem downtime
 npm run docker:frontend              # sobe o Expo (perfil front, rede local)
 npm run docker:frontend:tunnel       # sobe o Expo pelo túnel (docker-compose.tunnel.yml)
+npm run docker:motorista             # app dos motoristas (rede local)
+npm run docker:motorista:tunnel      # app dos motoristas pelo túnel
+npm run docker:reiniciar:frontend    # reinicia o app de gestão (idem :motorista)
+npm run docker:logs:motorista        # log/QR Code do app dos motoristas (idem :frontend)
+npm run docker:relogio               # hora do container do back-end
+npm run docker:relogio:corrigir      # acerta o relógio do Docker e reinicia o back-end
 npm run docker:qrcode                # log do Expo com o QR Code
 ```
+
+
+## Docker no Windows: dois cuidados
+
+- **Mudança de código nem sempre recarrega sozinha.** A pasta montada no container nem sempre avisa que um arquivo mudou; depois de atualizar o código, rode `npm run docker:reiniciar:backend` (ou `:frontend` / `:motorista`). O back-end leva ~20–40 s para subir: nesse intervalo o Nginx responde **502**.
+- **Relógio do Docker atrasado/adiantado** (comum depois que o notebook dorme): o bot ignora mensagens com mais de 30 min, então para de responder aos comandos. Confira com `npm run docker:relogio` e corrija com `npm run docker:relogio:corrigir` (ou `wsl --shutdown` e reabra o Docker Desktop).

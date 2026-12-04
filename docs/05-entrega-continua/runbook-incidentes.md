@@ -124,6 +124,19 @@ docker compose logs --tail 100 auditoria | grep -E '"nivel":"(error|fatal)"'
 | Expo Go pede outro SDK | O app está no SDK 58; atualize o Expo Go no celular |
 | API não responde pelo celular | `npm run ngrok` (URL fixa igual a `EXPO_PUBLIC_IP_ONE`) e `npm run docker:health` |
 
+## 11. Bot conectado, mas não responde aos comandos – SEV-2
+
+O cron sai, mas os comandos (`@ajuda`…) não têm resposta.
+
+1. **Relógio do Docker** (causa mais comum depois que o notebook dorme): o bot descarta mensagens com mais de 30 min. `npm run docker:relogio` → se a hora não bate com a do Windows, `npm run docker:relogio:corrigir`.
+2. **Duas conexões na mesma sessão do WhatsApp**: feche janelas antigas com `npm run local:backend`/`npm run dev` ou `docker compose up backend`. Sinal no log: muitas linhas "Decrypted message with closed session".
+3. **Não reconhecido como admin**: o autor precisa estar na tabela `administrador` (`whatsappLid` ou `telefoneWhatsApp`). Pegue o LID com `@extrair_lid_usuario Nome` enviado pelo celular do bot e grave com `UPDATE administrador SET whatsappLid = '...' WHERE id = ...`.
+4. Se nada resolver: refaça a sessão (pare o back-end, renomeie a pasta `sessao_*` do `whatsappBot`, desconecte o aparelho antigo no celular, suba e leia o QR Code).
+
+## 12. 502 logo depois de reiniciar – não é incidente
+
+O back-end leva ~20–40 s para subir (`docker compose logs --tail 40 backend` deve terminar em "Servidor conectado na porta 8085"). Só investigue se o 502 continuar depois disso.
+
 ## Contatos
 | Papel | Responsável | Contato |
 |---|---|---|

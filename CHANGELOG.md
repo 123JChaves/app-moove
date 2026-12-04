@@ -24,6 +24,14 @@ As datas das versões anteriores à 1.1.0 são aproximadas, reconstruídas a par
 - **Lista geral das rotas** (ida e volta separadas, todos ❌ e ✅ para quem pediu) no grupo dos motoristas: 10h00 tarde, 16h00 madrugada (substitui o espelho das 16h02); escala rotativa passa para 09h00; admin publica com `@lista_tarde`/`@lista_madrugada` ou pelo app. Espelho de joinhas das 16h00 só sai se houver joinha.
 - **Escala rotativa permanente**: o admin organiza a ordem no app (Organizar escala → Salvar permanente) e o rodízio gira todo dia em cima dela; "Refazer" virou **Reatribuir rotas** (mantém a ordem). Texto da escala com 📅 e execuções 🌅/🌌 só dos turnos com rotas.
 - **Escala rotativa** paralela à escala por joinhas, com **liga/desliga** de cada sistema (fica como o admin deixar). Rodízio diário (escala às 16h00, madrugada às 16h02; tarde do dia e madrugada do dia seguinte), só entram motoristas que podem fazer rota, `backupPermanente` no motorista, comandos `@sistema`, `@rotativa`, `@rotativa_madrugada`, `@refazer_rotativa`, `@backup_permanente`, API `/sistemas-escala` e `/escala-rotativa`, tela **Escalas** no app. Ver `docs/06-backend-avancado/escala-rotativa.md`.
+### Corrigido
+- Lista de administradores no app (`GET /usuarios/papeis/admin`) respondia sempre 400; agora funciona e exige login com permissão (o `/usuarios/papeis/user` também passou a exigir login).
+- Motorista novo não aparecia na escala rotativa já gerada: a escala do dia se ajusta sozinha e o novo entra no **início do backup**.
+- Tela Editar motorista não mostrava se a senha do app já estava definida.
+- Respostas aos passageiros (`@solicitação`, `@cancelar`, `@cadastro`) agora também saem pela fila de 20 s.
+### Operação
+- Scripts `docker:relogio`, `docker:relogio:corrigir`, `docker:reiniciar:frontend|motorista`, `docker:logs:frontend|motorista`, `motorista:apk`; `docker:status`, `docker:down`, `docker:build` e `docker:rebuild` incluem os dois apps.
+- Runbook §11 (bot conectado que não responde: relógio do Docker, sessão duplicada, cadastro de admin) e §12 (502 durante o reinício).
 ### Alterado
 - `bot/` e `service/whatsapp/` reorganizados em módulos pequenos, sem mudar o comportamento (comparação antiga × nova com as mesmas entradas). Ver `docs/06-backend-avancado/estrutura-do-bot.md`.
 ### Adicionado

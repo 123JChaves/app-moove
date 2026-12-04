@@ -100,5 +100,5 @@ O EAS devolve o link do `.apk` para instalar nos celulares. A URL do back-end do
 
 ## Código
 
-- Back-end: `service/appMotorista/{AcessoDoMotorista,PainelDoMotorista,Embarques}.ts`, `service/corridas/PushDosMotoristas.ts`, `middlewares/AutenticacaoMotorista.ts`, `routes/RotasAppMotorista.ts`; testes em `__tests__/AppMotorista.test.ts`.
-- App: `motorista_app/App.tsx`, `src/telas/{Login,Inicio,MeuDia,Disponiveis,Embarques}.tsx`, `src/notificacoes.ts`.
+- Back-end: `service/appMotorista/{AcessoDoMotorista,PainelDoMotorista,Embarques,Bloquinho}.ts`, `service/corridas/PushDosMotoristas.ts`, `middlewares/AutenticacaoMotorista.ts`, `routes/RotasAppMotorista.ts`; testes em `__tests__/AppMotorista.test.ts`.
+- App: `motorista_app/App.tsx`, `src/telas/{Login,Inicio,MeuDia,Disponiveis,Embarques,Bloquinho}.tsx`, `src/notificacoes.ts`.

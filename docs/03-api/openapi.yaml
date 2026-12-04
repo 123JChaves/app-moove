@@ -739,14 +739,19 @@ paths:
   /escala-rotativa/refazer:
     post:
       tags: [Escala rotativa]
-      summary: Gera de novo a escala do dia com os motoristas atuais
+      summary: Reatribui as rotas do dia mantendo a ordem da escala
       requestBody:
         content: { application/json: { schema: { type: object, properties: { data: { type: string, format: date } } } } }
       responses: { "200": { description: Escala gerada } }
   /escala-rotativa/ordem:
+    get:
+      tags: [Escala rotativa]
+      summary: "Ordem permanente salva: { dataBase, motoristas } ou null"
+      responses:
+        "200": { description: Ordem permanente }
     put:
       tags: [Escala rotativa]
-      summary: Define a ordem do rodízio a partir do dia
+      summary: Salva a ordem permanente a partir do dia (gira uma posição por dia; refaz as escalas já geradas dali em diante)
       requestBody:
         required: true
         content:
@@ -756,7 +761,7 @@ paths:
   /escala-rotativa/publicar:
     post:
       tags: [Escala rotativa]
-      summary: Envia no grupo a escala (turno=escala) ou as rotas da madrugada (turno=madrugada)
+      summary: Envia no grupo dos motoristas a escala (turno=escala) ou as listas gerais de ida e volta (turno=tarde → tarde do dia; turno=madrugada → madrugada seguinte)
       requestBody:
         content: { application/json: { schema: { type: object, properties: { data: { type: string, format: date } } } } }
       responses: { "200": { description: Enviada } }
@@ -968,7 +973,7 @@ paths:
   /app-motorista/corridas/confirmar:
     post:
       tags: [App dos motoristas]
-      summary: Confirma corridas; o bot anuncia no grupo dos passageiros
+      summary: Confirma corridas (sem mensagem; o aviso no grupo é em /avisar)
       security: [{ tokenMotorista: [] }]
       requestBody:
         required: true
@@ -1093,7 +1098,69 @@ paths:
       responses:
         "204": { description: Senha definida }
         "400": { $ref: "#/components/responses/RequisicaoInvalida" }
-
+  /app-motorista/corridas/avisar:
+    post:
+      tags: [App dos motoristas]
+      summary: Avisa no grupo dos passageiros as confirmações escolhidas (uma mensagem por grupo, dia e turno)
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: integer } }
+      responses:
+        "200": { description: Meu dia atualizado }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/bloquinho:
+    get:
+      tags: [App dos motoristas]
+      summary: Bloquinho da rota (passageiros com ✅/❌ e envios de hoje)
+      security: [{ tokenMotorista: [] }]
+      parameters:
+        - { name: rotaId, in: query, required: true, schema: { type: integer } }
+        - { name: data, in: query, required: true, description: Dia em que a rota roda, schema: { type: string, format: date } }
+        - { name: turno, in: query, required: false, schema: { type: string, enum: [IDA, VOLTA] } }
+      responses:
+        "200": { description: Bloquinho }
+  /app-motorista/bloquinho/enviar:
+    post:
+      tags: [App dos motoristas]
+      summary: Manda o bloquinho no privado do motorista (até 2 vezes por dia)
+      security: [{ tokenMotorista: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rotaId, data]
+              properties:
+                rotaId: { type: integer }
+                data: { type: string, format: date }
+                turno: { type: string, enum: [IDA, VOLTA] }
+      responses:
+        "200": { description: Bloquinho com os envios atualizados }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /app-motorista/corridas/{id}/comparecimento:
+    patch:
+      tags: [App dos motoristas]
+      summary: "✅ ↔ ❌ de quem pediu (false = pediu, mas não estava no local)"
+      security: [{ tokenMotorista: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                compareceu: { type: boolean }
+      responses:
+        "200": { description: Bloquinho atualizado }
 security:
   - bearerAuth: []
 

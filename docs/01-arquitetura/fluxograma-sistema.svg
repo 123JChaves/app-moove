@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1070" viewBox="0 0 1820 1070" font-family="DejaVu Sans, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1070" viewBox="0 0 1820 1070" font-family="DejaVu Sans, Arial, sans-serif">
 <defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#424242"/></marker><marker id="pp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9E9E9E"/></marker></defs>
 <rect width="1820" height="1070" fill="#FFFFFF"/>
 <text x="40" y="44" font-size="26" font-weight="700" fill="#111">Moove — fluxograma do sistema</text>
-<text x="40" y="68" font-size="14" fill="#666">Arquitetura e fluxos principais · situação em 25/11/2026 (entrega da Sprint 5 · v1.1.0)</text>
+<text x="40" y="68" font-size="14" fill="#666">Arquitetura e fluxos principais · situação em 04/12/2026 (Sprint 6 · v1.2.0 em andamento)</text>
 <rect x="30" y="90" width="1250" height="120" rx="12" fill="#FFFFFF" stroke="#C7C7C7" stroke-width="1.5"/>
 <text x="44" y="112" font-size="13" font-weight="700" fill="#616161">QUEM USA O SISTEMA</text>
 <rect x="630" y="230" width="650" height="110" rx="12" fill="#FFFFFF" stroke="#C7C7C7" stroke-width="1.5"/>
@@ -16,15 +16,15 @@
 <rect x="45.0" y="120" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="170" y="151.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Motoristas</text>
 <text x="170" y="169.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">grupo do WhatsApp</text>
-<rect x="345.0" y="120" width="250" height="70" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
-<text x="470" y="151.0" text-anchor="middle" font-size="15" font-weight="700" fill="#4E3B00">Passageiros</text>
-<text x="470" y="169.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#4E3B00">WhatsApp (pedido pelo grupo)</text>
+<rect x="345.0" y="120" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="470" y="151.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Passageiros</text>
+<text x="470" y="169.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">@solicitação ida/volta no grupo</text>
 <rect x="655.0" y="120" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="780" y="151.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Administrador</text>
 <text x="780" y="169.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">App de gestão (Expo)</text>
-<rect x="965.0" y="120" width="250" height="70" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="1090" y="151.0" text-anchor="middle" font-size="15" font-weight="700" fill="#555555">App do motorista</text>
-<text x="1090" y="169.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#555555">notificações e respostas</text>
+<rect x="965.0" y="120" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1090" y="151.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">App do motorista</text>
+<text x="1090" y="169.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">confirma · libera · push com som</text>
 <rect x="670.0" y="258" width="220" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="780" y="289.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">ngrok</text>
 <text x="780" y="307.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">URL pública da API</text>
@@ -35,14 +35,14 @@
 <text x="170" y="451.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Bot WhatsApp</text>
 <text x="170" y="469.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">Baileys · comandos @ · reações</text>
 <rect x="345.0" y="420" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
-<text x="470" y="451.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Cron 20:25</text>
-<text x="470" y="469.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">gera a escala do dia</text>
+<text x="470" y="451.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Crons</text>
+<text x="470" y="469.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">joinha 20:25 · rotativa 09/10/16h</text>
 <rect x="655.0" y="420" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="780" y="451.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">API REST</text>
 <text x="780" y="469.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">login JWT · RBAC · cadastros</text>
-<rect x="965.0" y="420" width="250" height="70" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="1090" y="451.0" text-anchor="middle" font-size="15" font-weight="700" fill="#555555">Solicitações de corrida</text>
-<text x="1090" y="469.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#555555">prazo · lembrete · cancelamento</text>
+<rect x="965.0" y="420" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1090" y="451.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Corridas e split</text>
+<text x="1090" y="469.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">ida/volta · listas · bloquinho</text>
 <path d="M45.0,624 v52 a125.0,9 0 0 0 250,0 v-52 a125.0,9 0 0 0 -250,0 z" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <path d="M45.0,624 a125.0,9 0 0 0 250,0" fill="none" stroke="#2E7D32" stroke-width="2"/>
 <text x="170" y="650.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">MySQL</text>
@@ -64,9 +64,9 @@
 <rect x="655.0" y="765" width="250" height="70" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
 <text x="780" y="796.0" text-anchor="middle" font-size="15" font-weight="700" fill="#1B3A1D">Auditoria :8090</text>
 <text x="780" y="814.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1B3A1D">idempotente · DLQ · JWT</text>
-<rect x="965.0" y="765" width="250" height="70" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="1090" y="796.0" text-anchor="middle" font-size="15" font-weight="700" fill="#555555">Notificações push</text>
-<text x="1090" y="814.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#555555">microsserviço (Expo Push)</text>
+<rect x="965.0" y="765" width="250" height="70" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+<text x="1090" y="796.0" text-anchor="middle" font-size="15" font-weight="700" fill="#4E3B00">Notificações push</text>
+<text x="1090" y="814.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#4E3B00">hoje no back-end (Expo Push)</text>
 <path d="M170,190 L170,420" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
 <text x="178" y="285" text-anchor="start" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">1 · reage (joinha)</text>
 <text x="178" y="300" text-anchor="start" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">na mensagem do dia</text>
@@ -75,14 +75,14 @@
 <path d="M780,190 L780,258" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
 <text x="788" y="220" text-anchor="start" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">HTTPS</text>
 <path d="M890,293.0 L965.0,293.0" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
-<path d="M1090,190 L1090,258" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<text x="1098" y="220" text-anchor="start" font-size="12" fill="#777" stroke="#fff" stroke-width="4" paint-order="stroke">HTTPS (v2.0)</text>
+<path d="M1090,190 L1090,258" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="1098" y="220" text-anchor="start" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">HTTPS /app-motorista</text>
 <path d="M1050,328 L820,420" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
 <text x="930" y="358" text-anchor="middle" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">/ (API)</text>
 <path d="M345.0,455.0 L295.0,455.0" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
 <text x="320.0" y="441.0" text-anchor="middle" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">4 · publica</text>
-<path d="M200,490 L200,540 L1030,540 L1030,490" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<text x="760" y="535" text-anchor="middle" font-size="12" fill="#777" stroke="#fff" stroke-width="4" paint-order="stroke">pedido no privado (v2.0)</text>
+<path d="M200,490 L200,540 L1030,540 L1030,490" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="760" y="535" text-anchor="middle" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">pedido no grupo · avisos (fila 20 s)</text>
 <path d="M140,490 L140,615" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
 <text x="132" y="520" text-anchor="end" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">2 · fila</text>
 <path d="M400,490 L240,615" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
@@ -104,17 +104,17 @@
 <path d="M975.0,685 L840,765" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
 <path d="M1215.0,305.0 L1250,305.0 L1250,900 L820,900 L820,835" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
 <text x="1000" y="916" text-anchor="middle" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">/auditoria/*  (tela Auditoria no app)</text>
-<path d="M1215.0,800.0 L1265,800.0 L1265,155.0 L1215.0,155.0" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<text x="1258" y="755" text-anchor="end" font-size="12" fill="#777" stroke="#fff" stroke-width="4" paint-order="stroke">push</text>
+<path d="M1215.0,800.0 L1265,800.0 L1265,155.0 L1215.0,155.0" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="1258" y="755" text-anchor="end" font-size="12" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">push</text>
 <text x="40" y="950" font-size="13" font-weight="700" fill="#616161">LEGENDA</text>
 <rect x="40" y="964" width="34" height="22" rx="5" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
-<text x="84" y="980" font-size="13" fill="#333">Concluído (v0.1 → v1.1, até 24/11/2026)</text>
+<text x="84" y="980" font-size="13" fill="#333">Concluído (até 04/12/2026)</text>
 <rect x="420" y="964" width="34" height="22" rx="5" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
-<text x="464" y="980" font-size="13" fill="#333">Parcial (pedido só pelo grupo)</text>
+<text x="464" y="980" font-size="13" fill="#333">Parcial (push sai do back-end)</text>
 <rect x="720" y="964" width="34" height="22" rx="5" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="7 5"/>
 <text x="764" y="980" font-size="13" fill="#333">Planejado — fase final (v1.2 → v2.0, até 30/04/2027)</text>
 <text x="40" y="1018" font-size="12" fill="#777">Setas contínuas: fluxo em produção · setas tracejadas: fluxo planejado. Números 1–6 = fluxo diário da escala (ao lado).</text>
-<text x="40" y="1038" font-size="12" fill="#777">Infra: Docker Compose (db, redis, backend, db-auditoria, auditoria, nginx, frontend) · CI/CD GitHub Actions · Jira SCRUM (70 itens, 7 releases).</text>
+<text x="40" y="1038" font-size="12" fill="#777">Infra: Docker Compose (db, redis, backend, db-auditoria, auditoria, nginx, frontend, motorista_app) · CI/CD GitHub Actions · Jira SCRUM (76 itens, 7 releases).</text>
 <rect x="1315" y="90" width="470" height="430" rx="12" fill="#FFFFFF" stroke="#C7C7C7" stroke-width="1.5"/>
 <text x="1331" y="118" font-size="15" font-weight="700" fill="#111">Fluxo diário da escala  —  CONCLUÍDO</text>
 <rect x="1331" y="134" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
@@ -153,40 +153,40 @@
 <text x="1379" y="464" font-size="13.5" font-weight="700" fill="#1B3A1D">Auditoria registra o evento</text>
 <text x="1379" y="481" font-size="12" fill="#1B3A1D">consulta na tela Auditoria do app</text>
 <rect x="1315" y="560" width="470" height="430" rx="12" fill="#FFFFFF" stroke="#C7C7C7" stroke-width="1.5"/>
-<text x="1331" y="588" font-size="15" font-weight="700" fill="#111">Solicitação de corrida  —  PLANEJADO (v2.0)</text>
-<rect x="1331" y="604" width="438" height="46" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="7 5"/>
-<circle cx="1355" cy="627" r="13" fill="#9E9E9E"/>
+<text x="1331" y="588" font-size="15" font-weight="700" fill="#111">Solicitação de corrida  —  CONCLUÍDO (v1.2)</text>
+<rect x="1331" y="604" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="1355" cy="627" r="13" fill="#2E7D32"/>
 <text x="1355" y="632" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">1</text>
-<text x="1379" y="624" font-size="13.5" font-weight="700" fill="#555555">Passageiro pede ida ou volta</text>
-<text x="1379" y="641" font-size="12" fill="#555555">mensagem no privado do WhatsApp</text>
-<path d="M1550.0,650 L1550.0,666" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<rect x="1331" y="666" width="438" height="46" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="7 5"/>
-<circle cx="1355" cy="689" r="13" fill="#9E9E9E"/>
+<text x="1379" y="624" font-size="13.5" font-weight="700" fill="#1B3A1D">Passageiro pede ida ou volta</text>
+<text x="1379" y="641" font-size="12" fill="#1B3A1D">@solicitação ida 25 04h00 no grupo</text>
+<path d="M1550.0,650 L1550.0,666" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<rect x="1331" y="666" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="1355" cy="689" r="13" fill="#2E7D32"/>
 <text x="1355" y="694" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">2</text>
-<text x="1379" y="686" font-size="13.5" font-weight="700" fill="#555555">Bot valida prazo e registra</text>
-<text x="1379" y="703" font-size="12" fill="#555555">confirma rota, horário e motorista</text>
-<path d="M1550.0,712 L1550.0,728" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<rect x="1331" y="728" width="438" height="46" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="7 5"/>
-<circle cx="1355" cy="751" r="13" fill="#9E9E9E"/>
+<text x="1379" y="686" font-size="13.5" font-weight="700" fill="#1B3A1D">Bot registra e responde</text>
+<text x="1379" y="703" font-size="12" fill="#1B3A1D">fila de 20 s · evento moove.solicitacao.criada</text>
+<path d="M1550.0,712 L1550.0,728" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<rect x="1331" y="728" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="1355" cy="751" r="13" fill="#2E7D32"/>
 <text x="1355" y="756" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">3</text>
-<text x="1379" y="748" font-size="13.5" font-weight="700" fill="#555555">Evento moove.solicitacao.criada</text>
-<text x="1379" y="765" font-size="12" fill="#555555">Redis Streams com entrega garantida</text>
-<path d="M1550.0,774 L1550.0,790" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<rect x="1331" y="790" width="438" height="46" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="7 5"/>
-<circle cx="1355" cy="813" r="13" fill="#9E9E9E"/>
+<text x="1379" y="748" font-size="13.5" font-weight="700" fill="#1B3A1D">Motorista é avisado</text>
+<text x="1379" y="765" font-size="12" fill="#1B3A1D">push com som no app + privado</text>
+<path d="M1550.0,774 L1550.0,790" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<rect x="1331" y="790" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="1355" cy="813" r="13" fill="#2E7D32"/>
 <text x="1355" y="818" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">4</text>
-<text x="1379" y="810" font-size="13.5" font-weight="700" fill="#555555">Push para o app do motorista</text>
-<text x="1379" y="827" font-size="12" fill="#555555">microsserviço de notificações</text>
-<path d="M1550.0,836 L1550.0,852" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<rect x="1331" y="852" width="438" height="46" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="7 5"/>
-<circle cx="1355" cy="875" r="13" fill="#9E9E9E"/>
+<text x="1379" y="810" font-size="13.5" font-weight="700" fill="#1B3A1D">Motorista confirma, libera ou assume</text>
+<text x="1379" y="827" font-size="12" fill="#1B3A1D">corrida ou rota toda · admin bloqueia aceite</text>
+<path d="M1550.0,836 L1550.0,852" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<rect x="1331" y="852" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="1355" cy="875" r="13" fill="#2E7D32"/>
 <text x="1355" y="880" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">5</text>
-<text x="1379" y="872" font-size="13.5" font-weight="700" fill="#555555">Motorista responde no app</text>
-<text x="1379" y="889" font-size="12" fill="#555555">aceito · a caminho · cheguei · não posso</text>
-<path d="M1550.0,898 L1550.0,914" fill="none" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#pp)"/>
-<rect x="1331" y="914" width="438" height="46" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="7 5"/>
-<circle cx="1355" cy="937" r="13" fill="#9E9E9E"/>
+<text x="1379" y="872" font-size="13.5" font-weight="700" fill="#1B3A1D">Avisa no grupo · embarques · bloquinho</text>
+<text x="1379" y="889" font-size="12" fill="#1B3A1D">confirmação e horários para os passageiros</text>
+<path d="M1550.0,898 L1550.0,914" fill="none" stroke="#424242" stroke-width="1.8" marker-end="url(#p)"/>
+<rect x="1331" y="914" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+<circle cx="1355" cy="937" r="13" fill="#2E7D32"/>
 <text x="1355" y="942" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">6</text>
-<text x="1379" y="934" font-size="13.5" font-weight="700" fill="#555555">Bot repassa ao passageiro</text>
-<text x="1379" y="951" font-size="12" fill="#555555">resposta chega no WhatsApp</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4NmYyM2NmMy1iN2QyLTRlNDgtYmYxNC0xYzcxYjJhNjQzMDUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaE+h2DA63Q1DPB7OryU/zHMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5ZTJmNjQ2Yy01YzdiLTQ5ZjQtOWJjNy1lYzM3OTRjMzM0MWRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoSzRp3l+Fsibu/QXisfiV8gAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggRkfYULuy/4MPmPeweQEexZZbEpFxjqs8WqckYoilf6SkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaC4B88E2Pfh3Zzr6tXFacrAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIBhSs92r5dVN4gEUoKN3PuJLhEGTvJn7ZrehcrFsdjbzZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVQKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjg2ZjIzY2YzLWI3ZDItNGU0OC1iZjE0LTFjNzFiMmE2NDMwNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQ1ZjVkYzY5LTNkZTUtNGFiYS1iZGZiLWEzMzBhMzI1YmFkNHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBGR9hQu7L/gw+Y97B5AR7FllsSkXGOqzxapyRiiKV/pKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggTrfE5+JfjdfN3389S0uxK2t5mMcaLUJy1re5R24hX3SiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggTeIzV8Lt4fYLx8dCxqOzY4Ym7rV041n8ZpmTncj/bsN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQK4pGOGX3nnkJfT4VbFW60edTt7Um/jBXSNU7udeaG17RGrrls/a/PzSucC+fM6alc6XxHCEvodSZK8kynNrWUE=</c2pa:manifest></metadata></svg>
+<text x="1379" y="934" font-size="13.5" font-weight="700" fill="#1B3A1D">Listas gerais 10h00 / 16h00</text>
+<text x="1379" y="951" font-size="12" fill="#1B3A1D">ida e volta · ✅ quem pediu · admin republica</text>
+</svg>
