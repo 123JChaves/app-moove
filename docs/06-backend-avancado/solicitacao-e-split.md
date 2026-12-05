@@ -17,7 +17,10 @@ Regras:
 - **Dia que já passou neste mês vale para o mês seguinte** (em 03/12, `@solicitação ida 1` é 01/01).
 - O turno é gravado como `IDA` ou `VOLTA`.
 - Pedir de novo o mesmo dia e turno atualiza o horário (um pedido por passageiro, dia e turno).
-- O bot responde no grupo na hora (`*SOLICITAÇÃO*` … com o motorista ou "a definir") e avisa o motorista no privado.
+- O bot responde no grupo (pela fila de 20 s), mencionando o passageiro e o motorista, e avisa o motorista no privado:
+  - na hora: `Olá @Passageiro, sua solicitação de IDA, dia 05/12, foi recebida! A confirmação sai aqui quando o motorista confirmar.`;
+  - depois que o motorista confirma no app e toca **Avisar no grupo** (definindo os embarques): `Olá A, B e C, a viagem de IDA, dia 05/12, de vocês foi confirmada!` / `Motorista: @Motorista` / `🚨Embarques:` com `@Passageiro: 03h20` — ver [app-dos-motoristas.md](app-dos-motoristas.md);
+  - `Olá @Passageiro, sua solicitação de IDA, dia 05/12, foi cancelada.`
 
 As duas falhas do SCRUM-72 foram corrigidas nesta versão: o mês gravado ao contrário e o turno lido como "ida,ida".
 
@@ -65,7 +68,8 @@ Tabela `rota_liberada_dia` (rotaId, dataViagem, tipoTurno, situacao `LIBERADA`|`
 |---|---|
 | Nova solicitação / cancelamento | Motorista que atende: push no app + privado no WhatsApp ("confirme ou libere pelo app") |
 | Motorista toca "Avisar no grupo" | Passageiros, no grupo deles (uma mensagem por grupo, dia e turno) |
-| Corrida disponível | Grupo dos motoristas, administradores (privado) e evento para o app dos motoristas |
+| Corrida disponível porque um motorista **liberou** (ou o admin bloqueou o aceite) | Grupo dos motoristas, administradores (privado) e push |
+| Pedido novo, refeito ou cancelado numa corrida/rota disponível | **Só push** para os motoristas (pedido de passageiro nunca publica no grupo dos motoristas) |
 | Corrida assumida | Passageiro (no grupo dele, com menção) e grupo dos motoristas |
 | Aceite bloqueado | Motorista bloqueado (privado), passageiro ("motorista sendo definido") e novo anúncio de disponível |
 

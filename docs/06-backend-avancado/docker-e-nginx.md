@@ -68,6 +68,9 @@ npm run docker:frontend:tunnel       # sobe o Expo pelo túnel (docker-compose.t
 npm run docker:motorista             # app dos motoristas (rede local)
 npm run docker:motorista:tunnel      # app dos motoristas pelo túnel
 npm run docker:reiniciar:frontend    # reinicia o app de gestão (idem :motorista)
+npm run docker:reiniciar:tudo        # reinicia todos os containers de pé e, por último, o nginx
+npm run docker:reiniciar:servidor    # só backend + auditoria e, por último, o nginx
+npm run docker:rebuild:motorista     # refaz o app dos motoristas do zero (depois de mudar dependências; idem :tunnel)
 npm run docker:logs:motorista        # log/QR Code do app dos motoristas (idem :frontend)
 npm run docker:relogio               # hora do container do back-end
 npm run docker:relogio:corrigir      # acerta o relógio do Docker e reinicia o back-end
@@ -77,5 +80,5 @@ npm run docker:qrcode                # log do Expo com o QR Code
 
 ## Docker no Windows: dois cuidados
 
-- **Mudança de código nem sempre recarrega sozinha.** A pasta montada no container nem sempre avisa que um arquivo mudou; depois de atualizar o código, rode `npm run docker:reiniciar:backend` (ou `:frontend` / `:motorista`). O back-end leva ~20–40 s para subir: nesse intervalo o Nginx responde **502**.
+- **Mudança de código nem sempre recarrega sozinha.** A pasta montada no container nem sempre avisa que um arquivo mudou; depois de atualizar o código, rode `npm run docker:reiniciar:backend` (ou `:frontend` / `:motorista`). O back-end leva ~20–40 s para subir: nesse intervalo o Nginx responde **502**. Se o 502 continuar com o backend no ar, o nginx ficou com o endereço antigo do backend (o `upstream` resolve o nome só ao iniciar): `npm run docker:reiniciar:nginx`. Os scripts `docker:reiniciar:tudo` e `:servidor` já reiniciam o nginx por último.
 - **Relógio do Docker atrasado/adiantado** (comum depois que o notebook dorme): o bot ignora mensagens com mais de 30 min, então para de responder aos comandos. Confira com `npm run docker:relogio` e corrija com `npm run docker:relogio:corrigir` (ou `wsl --shutdown` e reabra o Docker Desktop).

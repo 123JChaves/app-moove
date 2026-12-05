@@ -23,7 +23,7 @@ Visão única da arquitetura e dos dois fluxos de negócio, marcando o que já e
 3. O motorista responsável recebe push com som no app e aviso no privado.
 4. No app ele confirma, libera (corrida ou rota toda) ou assume corridas disponíveis; o admin pode bloquear o aceite.
 5. Ele avisa as confirmações no grupo, informa os embarques (ida) e pode mandar o bloquinho no privado (2 por dia).
-6. Às 10h00 (tarde) e 16h00 (madrugada) o bot publica as listas gerais de ida e volta com ✅ para quem pediu.
+6. Às 10h00 (tarde) e 16h00 (madrugada) o bot publica a lista geral das rotas com ✅ para quem pediu a ida.
 
 Planejado para a fase final: microsserviço de notificações e Redis Streams (entrega garantida).
 

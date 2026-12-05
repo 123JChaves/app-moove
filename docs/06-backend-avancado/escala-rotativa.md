@@ -18,8 +18,8 @@ A escala **publicada no dia D** (16h00) vale para:
 
 | Turno | Executa em | Mensagem no grupo |
 |---|---|---|
-| Tarde | **D** (o próprio dia) | 10h00, lista geral (ida e volta) |
-| Madrugada | **D+1** (dia seguinte) | 16h00, lista geral (ida e volta) com as rotas, o motorista de cada uma (menção) e os passageiros |
+| Tarde | **D** (o próprio dia) | 10h00, lista geral |
+| Madrugada | **D+1** (dia seguinte) | 16h00, lista geral com as rotas, o motorista de cada uma (menção) e os passageiros |
 
 O texto da escala só mostra a execução dos turnos que têm rotas cadastradas; sem nenhuma rota, não aparece linha de execução:
 
@@ -50,7 +50,7 @@ flowchart LR
 - `@sistema`: mostra o que está ligado
 - `@sistema joinha ligar|desligar` e `@sistema rotativa ligar|desligar`
 - `@rotativa [dia]`: escala publicada no dia (sem dia: hoje)
-- `@lista_tarde [dia]` / `@lista_madrugada [dia]`: listas gerais das rotas (ida e volta) no grupo dos motoristas (`@rotativa_madrugada` continua como atalho da madrugada)
+- `@lista_tarde [dia]` / `@lista_madrugada [dia]`: lista geral das rotas (✅ = pediu a ida) no grupo dos motoristas (`@rotativa_madrugada` continua como atalho da madrugada)
 - `@refazer_rotativa [dia]`: reatribui as rotas do dia mantendo a ordem (a ordem permanente se organiza no app)
 - `@backup_permanente @Motorista`: liga/desliga o backup permanente
 
@@ -88,11 +88,11 @@ Na etapa do **motorista responsável do dia**, quem atende cada rota passa a vir
 | Horário | O que sai no grupo dos motoristas | Condição |
 |---|---|---|
 | 09h00 | Escala rotativa do dia | Rotativa ligada |
-| 10h00 | Lista geral das rotas da **tarde** de hoje: uma mensagem de **Ida** e outra de **Volta** | Rotativa ligada e rotas da tarde cadastradas |
-| 16h00 | Lista geral das rotas da **madrugada** de amanhã (Ida e Volta) | Rotativa ligada e rotas da madrugada cadastradas |
+| 10h00 | Lista geral das rotas da **tarde** de hoje (uma mensagem) | Rotativa ligada e rotas da tarde cadastradas |
+| 16h00 | Lista geral das rotas da **madrugada** de amanhã (uma mensagem) | Rotativa ligada e rotas da madrugada cadastradas |
 
-A lista geral substitui o antigo espelho das 16h02. Cada rota traz o motorista do dia (troca manual > rotativa > joinha; rota liberada aparece como 🆓, rota assumida com quem assumiu) e todos os passageiros fixos da rota em ❌; quem pede a corrida daquele turno (ida ou volta) vira ✅ (🆓 = corrida disponível; 🔁 Nome = outro motorista assumiu). O passageiro só informa ida ou volta: a rota (tarde ou madrugada) é a do cadastro dele.
+A lista geral substitui o antigo espelho das 16h02. Cada rota traz o motorista do dia (troca manual > rotativa > joinha; rota liberada aparece como 🆓, rota assumida com quem assumiu) e todos os passageiros fixos da rota em ❌; quem pede a **ida** vira ✅ (os pedidos de volta não entram na lista) (🆓 = corrida disponível; 🔁 Nome = outro motorista assumiu). O passageiro só informa ida ou volta: a rota (tarde ou madrugada) é a do cadastro dele.
 
-Só o **administrador** publica a lista atualizada: `@lista_tarde [dia]` e `@lista_madrugada [dia]` (sem dia: tarde de hoje / madrugada de amanhã; com dia: o dia de execução), ou no app de gestão em **Escalas → Publicar no grupo**. As listas saem pela fila de 20 s.
+Só o **administrador** publica a lista atualizada: `@lista_tarde [dia]` e `@lista_madrugada [dia]` (sem dia: tarde de hoje / madrugada de amanhã; com dia: o dia de execução), ou no app de gestão em **Escalas → Publicar no grupo**. A lista sai pela fila de 20 s, sem o 📌 antes das rotas.
 
 O espelho da madrugada do sistema de joinhas (16h00) só sai se houver joinha na lista do dia anterior e rotas da madrugada cadastradas.

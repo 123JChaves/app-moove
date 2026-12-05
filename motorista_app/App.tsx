@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { CORES } from './src/tema';
 import { NavigationContainer, NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,13 +14,15 @@ import Login from './src/telas/Login';
 import Inicio from './src/telas/Inicio';
 import Embarques from './src/telas/Embarques';
 import BloquinhoTela from './src/telas/Bloquinho';
+import LiberarTela from './src/telas/Liberar';
 import type { Turno } from './src/tipos';
 
 export type Telas = {
   Login: undefined;
-  Inicio: { aba?: 'dia' | 'disponiveis' } | undefined;
-  Embarques: { data: string };
-  Bloquinho: { rotaId: number; data: string; turno: Turno; titulo: string };
+  Inicio: { aba?: 'dia' | 'disponiveis' | 'relatorio' } | undefined;
+  Embarques: { data: string; turno: Turno; ids?: number[] };
+  Bloquinho: { rotaId?: number; data?: string; turno: Turno; titulo: string; viagem?: number; viagemId?: number };
+  Liberar: { escala: string; turno: Turno; rotaId: number; titulo: string };
 };
 
 const Pilha = createNativeStackNavigator<Telas>();
@@ -46,19 +50,27 @@ export default function App() {
   }, []);
 
   if (carregando) {
-    return <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator color="#111" /></View>;
+    return <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator color={CORES.tinta} /></View>;
   }
 
   return (
+    <SafeAreaProvider>
     <Sessao.Provider value={{ motorista, entrou: setMotorista, sair }}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <NavigationContainer ref={navegacao}>
-        <Pilha.Navigator screenOptions={{ headerTitleStyle: { fontWeight: '800' } }}>
+        <Pilha.Navigator screenOptions={{
+          headerTitleStyle: { fontWeight: '900', color: '#FFFFFF' },
+          headerStyle: { backgroundColor: CORES.tinta },
+          headerShadowVisible: false,
+          headerTintColor: '#FFFFFF',
+          contentStyle: { backgroundColor: CORES.fundo },
+        }}>
           {motorista ? (
             <>
-              <Pilha.Screen name="Inicio" component={Inicio} options={{ title: 'Moove Motorista' }} />
-              <Pilha.Screen name="Embarques" component={Embarques} options={{ title: 'Horários de embarque' }} />
+              <Pilha.Screen name="Inicio" component={Inicio} options={{ title: 'Moove' }} />
+              <Pilha.Screen name="Embarques" component={Embarques} options={{ title: 'Avisar no grupo' }} />
               <Pilha.Screen name="Bloquinho" component={BloquinhoTela} options={{ title: 'Bloquinho de atendimento' }} />
+              <Pilha.Screen name="Liberar" component={LiberarTela} options={{ title: 'Liberar passageiros' }} />
             </>
           ) : (
             <Pilha.Screen name="Login" component={Login} options={{ headerShown: false }} />
@@ -66,5 +78,6 @@ export default function App() {
         </Pilha.Navigator>
       </NavigationContainer>
     </Sessao.Provider>
+    </SafeAreaProvider>
   );
 }

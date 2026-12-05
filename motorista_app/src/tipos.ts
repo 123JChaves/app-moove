@@ -12,6 +12,8 @@ export interface Corrida {
   avisada: boolean;
   /** Pediu, mas não estava no local (❌ no bloquinho). */
   naoCompareceu: boolean;
+  /** Viagem (rota realizada) em que o motorista colocou a corrida; null enquanto não confirmada. */
+  viagem: { id: number; numero: number } | null;
   passageiro: { id: number; nome: string; endereco: string | null };
   rota: { id: number; ordem: string; nome: string; tipo: string } | null;
   motorista: { id: number; nome: string } | null;
@@ -27,6 +29,16 @@ export interface MinhaRota {
 
 export type Turno = 'IDA' | 'VOLTA';
 
+export interface MinhaViagem {
+  id: number;
+  numero: number;
+  dataViagem: string;
+  rotas: string[];
+  compilada: boolean;
+  passageiros: number;
+  enderecos: number;
+}
+
 export interface MeuDia {
   /** Dia da escala. */
   data: string;
@@ -35,6 +47,7 @@ export interface MeuDia {
   tipoTurno: Turno;
   rotas: MinhaRota[];
   avulsas: Corrida[];
+  viagens: MinhaViagem[];
 }
 
 export interface RotaDisponivel {
@@ -56,18 +69,47 @@ export interface PassageiroDoBloquinho {
   corridaId: number | null;
   naoCompareceu: boolean;
   marcado: boolean;
+  rota?: string | null;
+  horario?: string | null;
 }
 
 export interface Bloquinho {
   rota: { id: number; ordem: string; nome: string; horario: string; tipo: string };
   dataViagem: string;
   tipoTurno: Turno;
+  numeroViagem: number;
+  viagens: { numero: number; passageiros: number }[];
   passageiros: PassageiroDoBloquinho[];
   enviosHoje: number;
   enviosPorDia: number;
+  compilada?: boolean;
+  viagemId?: number;
 }
 
 export interface MotoristaLogado {
   id: number;
   nome: string;
+  /** Disponível = recebe os push. */
+  disponivel?: boolean;
+}
+
+export interface ViagemDoRelatorio {
+  id: number;
+  numero: number;
+  dividida: boolean;
+  tipoTurno: Turno;
+  rota: string | null;
+  tipoDaRota: string | null;
+  passageiros: { corridaId: number; nome: string; horarioEmbarque: string | null; naoCompareceu: boolean }[];
+  valor: number | null;
+}
+
+export interface Relatorio {
+  de: string;
+  ate: string;
+  dias: { data: string; viagens: ViagemDoRelatorio[]; total: number }[];
+  viagens: number;
+  corridas: number;
+  total: number;
+  semValor: number;
 }

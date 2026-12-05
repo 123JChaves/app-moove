@@ -164,7 +164,7 @@ painel(PX, 560, "Solicitação de corrida  —  CONCLUÍDO (v1.2)", [
     ("Motorista é avisado", "push com som no app + privado"),
     ("Motorista confirma, libera ou assume", "corrida ou rota toda · admin bloqueia aceite"),
     ("Avisa no grupo · embarques · bloquinho", "confirmação e horários para os passageiros"),
-    ("Listas gerais 10h00 / 16h00", "ida e volta · ✅ quem pediu · admin republica"),
+    ("Lista geral 10h00 / 16h00", "✅ quem pediu a ida · admin republica"),
 ], FEITO, False)
 
 add('</svg>')

@@ -33,6 +33,8 @@
     "docker:reiniciar:nginx": "docker compose restart nginx",
     "docker:reiniciar:frontend": "docker compose --profile front restart frontend",
     "docker:reiniciar:motorista": "docker compose --profile motorista restart motorista_app",
+    "docker:reiniciar:tudo": "docker compose --profile front --profile motorista restart && docker compose restart nginx",
+    "docker:reiniciar:servidor": "docker compose restart backend auditoria && docker compose restart nginx",
     "docker:status": "docker compose --profile front ps",
     "docker:diagnostico": "scripts\\diagnostico.bat",
     "docker:relogio": "docker compose exec backend date",
@@ -80,7 +82,9 @@
     "test:backend": "cd whatsappBot && npm run test",
     "test:backend:watch": "cd whatsappBot && npm run test:watch",
     "test:auditoria": "cd auditoria && npm test",
-    "prepare": "husky && husky install"
+    "prepare": "husky && husky install",
+    "docker:rebuild:motorista": "docker compose --profile motorista build --no-cache motorista_app && docker compose --profile motorista up --renew-anon-volumes motorista_app",
+    "docker:rebuild:motorista:tunnel": "docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile motorista build --no-cache motorista_app && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile motorista up --renew-anon-volumes motorista_app"
   },
   "keywords": [
     "docker",

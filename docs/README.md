@@ -31,12 +31,13 @@
 | | Escala rotativa e liga/desliga dos sistemas de escala | [06-backend-avancado/escala-rotativa.md](06-backend-avancado/escala-rotativa.md) |
 | | Motorista responsável do dia (troca manual, rotativa, joinha) | [06-backend-avancado/responsavel-do-dia.md](06-backend-avancado/responsavel-do-dia.md) |
 | | Solicitação de corrida e split (liberar, assumir, bloquear aceite) | [06-backend-avancado/solicitacao-e-split.md](06-backend-avancado/solicitacao-e-split.md) |
-| | App dos motoristas (login, push, confirmar, liberar, assumir, embarques) | [06-backend-avancado/app-dos-motoristas.md](06-backend-avancado/app-dos-motoristas.md) |
+| | App dos motoristas (login, push, confirmar nas disponíveis, avisar no grupo, viagens, bloquinho, relatório, instalação Android/iOS) | [06-backend-avancado/app-dos-motoristas.md](06-backend-avancado/app-dos-motoristas.md) |
 | | Quality Scenarios (desempenho, disponibilidade...) | [01-arquitetura/quality-scenarios.md](01-arquitetura/quality-scenarios.md) |
 | **Estilos Arquiteturais e DDD** | Subdomínios + Context Map | [02-ddd/context-map.md](02-ddd/context-map.md) |
 | | Bounded Contexts (Escala, Rotas, Cadastros...) | [02-ddd/context-map.md](02-ddd/context-map.md#3-bounded-contexts) |
 | | Entities, Value Objects e Aggregates | [02-ddd/modelo-de-dominio.md](02-ddd/modelo-de-dominio.md) |
 | **Integração, APIs e Dados** | Arquivo OpenAPI/Swagger | [03-api/openapi.yaml](03-api/openapi.yaml) (monólito) · [03-api/auditoria-openapi.yaml](03-api/auditoria-openapi.yaml) (microsserviço) · [guia](03-api/README.md) |
+| | Todos os endpoints explicados (acesso, corpo, segurança das rotas) | [03-api/endpoints.md](03-api/endpoints.md) |
 | | ADR do banco de dados | [adr/0002-mysql-com-typeorm.md](adr/0002-mysql-com-typeorm.md) |
 | **Qualidade, Resiliência e Observabilidade** | SLOs / SLIs | [04-qualidade/slos-slis.md](04-qualidade/slos-slis.md) |
 | | Estratégias de resiliência (retry, timeout, circuit breaker) | [04-qualidade/resiliencia.md](04-qualidade/resiliencia.md) |
