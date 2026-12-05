@@ -93,6 +93,8 @@ Nos modos em segundo plano, veja o QR Code com `npm run docker:qrcode`. O túnel
 
 Outros: `docker:parar` e `docker:down` (incluem os dois apps), `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:logs:frontend`, `docker:logs:motorista`, `docker:reiniciar:backend|frontend|motorista`, `docker:reiniciar:tudo` (tudo, nginx por último) e `docker:reiniciar:servidor` (backend + auditoria + nginx), `docker:rebuild:motorista[:tunnel]` (app dos motoristas do zero), `docker:relogio` e `docker:relogio:corrigir` (relógio do Docker), `docker:rebuild` (após mudar dependências), `motorista:apk` (app instalável dos motoristas pelo EAS).
 
+**Publicar no GitHub:** `scripts\publicar.bat` (ou `scripts\publicar.bat "mensagem do commit"`) faz commit e push do que mudou no `whatsappBot`, no `jcha_app` e no `app-moove`, nessa ordem, cada um na branch atual. Os scripts antigos (`publicar-github.bat`, `publicar-clean-code.bat`) eram de publicações específicas.
+
 ### Modo 2 – SEM containers (direto no Windows)
 Pré-requisitos: MySQL do XAMPP ligado na 3306 e `npm run local:install` feito uma vez.
 
