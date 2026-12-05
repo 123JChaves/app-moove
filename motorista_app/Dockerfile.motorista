@@ -1,10 +1,11 @@
 # App dos motoristas (Expo) — container próprio, separado do app de gestão (jcha_app).
-FROM node:20
+FROM node:22
 
 WORKDIR /app
 
 COPY package*.json .npmrc ./
-RUN npm install
+RUN npm install \
+  && npx expo install react-native-svg lucide-react-native -- --legacy-peer-deps
 
 COPY . .
 

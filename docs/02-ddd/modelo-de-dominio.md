@@ -127,7 +127,8 @@ Os value objects acima ainda aparecem como tipos primitivos nas entidades TypeOR
 | RotaLiberadaDia | Entity | Única por (rota, dataViagem, tipoTurno). LIBERADA: pedidos novos ficam disponíveis; ASSUMIDA: vão para quem assumiu |
 | ResponsavelRotaDia | Entity | Troca manual do motorista da rota no dia; não altera a escala |
 | EscalaRotativaDia, EscalaRotativaBase | Entities | Escala rotativa por dia de publicação; a base guarda a ordem permanente (gira uma posição por dia) |
-| BloquinhoEnviado | Entity | No máximo 2 envios por motorista por dia |
+| Viagem | Entity | Rota realizada pelo motorista (rota base, dia, turno, número); pode compilar corridas de rotas diferentes; **no máximo 4 endereços**; valor por viagem; só corridas confirmadas por ele; vazia é apagada |
+| BloquinhoEnviado | Entity | No máximo 2 envios por viagem por dia |
 | TurnoRota, Horario | Value Objects | — |
 
 ### BC3 – Cadastros

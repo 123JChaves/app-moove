@@ -135,7 +135,7 @@ O cron sai, mas os comandos (`@ajuda`…) não têm resposta.
 
 ## 12. 502 logo depois de reiniciar – não é incidente
 
-O back-end leva ~20–40 s para subir (`docker compose logs --tail 40 backend` deve terminar em "Servidor conectado na porta 8085"). Só investigue se o 502 continuar depois disso.
+O back-end leva ~20–40 s para subir (`docker compose logs --tail 40 backend` deve terminar em "Servidor conectado na porta 8085"). Só investigue se o 502 continuar depois disso. Backend no ar e 502 mesmo assim: o nginx guardou o endereço antigo do backend; `npm run docker:reiniciar:nginx` resolve. Para reiniciar sem cair nisso, use `npm run docker:reiniciar:servidor` (ou `docker:reiniciar:tudo`), que reinicia o nginx por último.
 
 ## Contatos
 | Papel | Responsável | Contato |

@@ -66,8 +66,8 @@ docker compose logs backend | grep '"modulo":"Cache"'            # comportamento
 
 | ID | Débito | Risco |
 |---|---|---|
-| SCRUM-42 | Rotas `/whatsapp/*` sem JWT (só Nginx) | Segurança |
-| SCRUM-43 | `POST /whatsapp/escala/rota-manual` registrada duas vezes; a segunda nunca é executada | Manutenção |
+| ~~SCRUM-42~~ | ~~Rotas `/whatsapp/*` sem JWT~~ (resolvido em 05/12/2026: JWT de gestor) | Segurança |
+| ~~SCRUM-43~~ | ~~`POST /whatsapp/escala/rota-manual` registrada duas vezes~~ (resolvido: a versão morta saiu) | Manutenção |
 | SCRUM-44 | `synchronize: true` no `data-source.ts` | Alteração de esquema involuntária em produção |
 | SCRUM-45 | Value Objects como primitivos | Regras de validação espalhadas |
 | SCRUM-48 | Vários `console.log` legados no `WhatsAppController`/`EscalaService` | Logs não estruturados; migrar para `criarLogger` |

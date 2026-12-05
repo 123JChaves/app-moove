@@ -3,7 +3,7 @@
 O Moove automatiza a operação de transporte de funcionários de empresas clientes:
 
 - a **escala** sai por um de dois sistemas, ligados ou desligados pelo admin: **joinhas** (motoristas reagem com 👍 no grupo) ou **rotativa** (rodízio diário com ordem permanente);
-- o sistema atribui as **rotas** da tarde e da madrugada e publica as **listas gerais** (ida e volta, ✅ para quem pediu);
+- o sistema atribui as **rotas** da tarde e da madrugada e publica a **lista geral** das rotas (✅ para quem pediu a ida);
 - **passageiros** pedem a corrida no grupo (`@solicitação ida 25 04h00`);
 - **motoristas** confirmam, liberam e assumem corridas pelo **app dos motoristas** (push com som);
 - o **administrador** acompanha e ajusta tudo pelo **app de gestão**.
@@ -91,7 +91,9 @@ Entrada da aplicação: **`http://127.0.0.1:8080`** (Nginx). A porta 8080 é usa
 
 Nos modos em segundo plano, veja o QR Code com `npm run docker:qrcode`. O túnel é definido em `docker-compose.tunnel.yml` (`expo start --tunnel ngrok`, sem login na conta Expo).
 
-Outros: `docker:parar` e `docker:down` (incluem os dois apps), `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:logs:frontend`, `docker:logs:motorista`, `docker:reiniciar:backend|frontend|motorista`, `docker:relogio` e `docker:relogio:corrigir` (relógio do Docker), `docker:rebuild` (após mudar dependências), `motorista:apk` (app instalável dos motoristas pelo EAS).
+Outros: `docker:parar` e `docker:down` (incluem os dois apps), `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:logs:frontend`, `docker:logs:motorista`, `docker:reiniciar:backend|frontend|motorista`, `docker:reiniciar:tudo` (tudo, nginx por último) e `docker:reiniciar:servidor` (backend + auditoria + nginx), `docker:rebuild:motorista[:tunnel]` (app dos motoristas do zero), `docker:relogio` e `docker:relogio:corrigir` (relógio do Docker), `docker:rebuild` (após mudar dependências), `motorista:apk` (app instalável dos motoristas pelo EAS).
+
+**Publicar no GitHub:** `scripts\publicar.bat` (ou `scripts\publicar.bat "mensagem do commit"`) faz commit e push do que mudou no `whatsappBot`, no `jcha_app` e no `app-moove`, nessa ordem, cada um na branch atual. Os scripts antigos (`publicar-github.bat`, `publicar-clean-code.bat`) eram de publicações específicas.
 
 ### Modo 2 – SEM containers (direto no Windows)
 Pré-requisitos: MySQL do XAMPP ligado na 3306 e `npm run local:install` feito uma vez.

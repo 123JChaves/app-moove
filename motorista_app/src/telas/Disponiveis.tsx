@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, View } from 'react-native';
 import api, { mensagemDeErro } from '../api';
 import { diaMesCurto, iso } from '../datas';
 import { Disponiveis as Lista, RotaDisponivel, Turno } from '../tipos';
-import { estilos } from '../tema';
+import { BarraInferior, Botao, EtiquetaDoTurno } from '../componentes';
+import { Check } from '../icones';
+import { plural, quantidade } from '../texto';
+import { CORES, estilos } from '../tema';
 import ItemDaCorrida from './ItemDaCorrida';
 
-/** Rotas liberadas e corridas disponíveis do turno (ida ou volta). O primeiro que assumir leva. */
+/** Rotas liberadas e corridas disponíveis do turno (ida ou volta). Confirmar = tirar a disponibilidade dos outros motoristas; o primeiro que confirmar leva. */
 export default function Disponiveis({ data, turno, aoAssumir }: { data: Date; turno: Turno; aoAssumir: () => void }) {
   const [lista, setLista] = useState<Lista | null>(null);
   const [marcadas, setMarcadas] = useState<Set<number>>(new Set());
@@ -28,7 +31,7 @@ export default function Disponiveis({ data, turno, aoAssumir }: { data: Date; tu
     setEnviando(true);
     try {
       await api.post(rota, corpo);
-      Alert.alert('É sua!', sucesso);
+      Alert.alert('Confirmado', sucesso);
       aoAssumir();
     } catch (erro) {
       Alert.alert('Não deu certo', mensagemDeErro(erro, 'Tente de novo.'));
@@ -36,9 +39,12 @@ export default function Disponiveis({ data, turno, aoAssumir }: { data: Date; tu
     } finally { setEnviando(false); }
   };
 
-  const assumirRota = (item: RotaDisponivel) => Alert.alert('Assumir a rota', `Assumir a ${(item.rota.ordem || '').trim()}? Os ${item.pedidosEsperando} pedido(s) esperando passam para você, e os próximos também.`, [
+  const assumirRota = (item: RotaDisponivel) => Alert.alert('Confirmar a rota',
+    `Confirmar a ${(item.rota.ordem || '').trim()}? ${item.pedidosEsperando
+      ? `${plural(item.pedidosEsperando, 'O pedido esperando passa', `Os ${item.pedidosEsperando} pedidos esperando passam`)} para você, e os próximos também.`
+      : 'Os próximos pedidos passam para você.'}`, [
     { text: 'Cancelar', style: 'cancel' },
-    { text: 'Assumir', onPress: () => assumir('/app-motorista/rotas/assumir', { rotaId: item.rota.id, data: item.dataViagem, escala: iso(data), turno }, 'Rota assumida. Confirme os passageiros em "Meu dia".') },
+    { text: 'Confirmar', onPress: () => assumir('/app-motorista/rotas/assumir', { rotaId: item.rota.id, data: item.dataViagem, escala: iso(data), turno }, 'A rota é sua e saiu das disponíveis. Avise os passageiros no grupo pelo "Meu dia".') },
   ]);
 
   const ids = [...marcadas];
@@ -51,41 +57,41 @@ export default function Disponiveis({ data, turno, aoAssumir }: { data: Date; tu
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={estilos.conteudo} refreshControl={<RefreshControl refreshing={carregando} onRefresh={carregar} />}>
-        {!lista && carregando && <ActivityIndicator style={{ marginTop: 30 }} color="#111" />}
+        {!lista && carregando && <ActivityIndicator style={{ marginTop: 30 }} color={CORES.tinta} />}
 
         {!!lista?.rotas.length && (
           <View style={estilos.cartao}>
-            <Text style={estilos.bloco}>🔓 Rotas liberadas</Text>
+            <Text style={estilos.bloco}>{plural(lista.rotas.length, 'Rota liberada', 'Rotas liberadas')}</Text>
             {lista.rotas.map(item => (
-              <View key={item.rota.id} style={estilos.linha}>
+              <View key={`${item.rota.id}-${item.dataViagem}`} style={estilos.linha}>
                 <View style={{ flex: 1 }}>
-                  <Text style={estilos.nome}>{(item.rota.ordem || '').trim()}</Text>
-                  <Text style={estilos.detalhe}>{item.rota.nome} · {item.rota.tipo === 'ROTA_MADRUGADA' ? '🌌' : '🌅'} roda em {diaMesCurto(item.dataViagem)} · {item.pedidosEsperando} pedido(s) esperando</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <EtiquetaDoTurno tipo={item.rota.tipo} />
+                    <Text style={estilos.detalhe}>{diaMesCurto(item.dataViagem)}</Text>
+                  </View>
+                  <Text style={[estilos.nome, { marginTop: 6 }]}>{(item.rota.ordem || '').trim()}</Text>
+                  <Text style={estilos.detalhe}>{item.rota.nome} · {quantidade(item.pedidosEsperando, 'pedido esperando', 'pedidos esperando')}</Text>
                 </View>
-                <TouchableOpacity style={estilos.botao} onPress={() => assumirRota(item)} disabled={enviando}>
-                  <Text style={estilos.textoBotao}>Assumir rota</Text>
-                </TouchableOpacity>
+                <Botao titulo="Confirmar" icone={Check} onPress={() => assumirRota(item)} desativado={enviando} style={{ paddingVertical: 8, minHeight: 38 }} />
               </View>
             ))}
           </View>
         )}
 
         <View style={estilos.cartao}>
-          <Text style={estilos.bloco}>🆓 Corridas disponíveis</Text>
+          <Text style={estilos.bloco}>Corridas disponíveis</Text>
           {lista && lista.corridas.length === 0 && <Text style={estilos.vazio}>Nenhuma corrida disponível.</Text>}
           {lista?.corridas.map(c => (
-            <ItemDaCorrida key={c.id} corrida={c} marcada={marcadas.has(c.id)} aoMarcar={() => alternar(c.id)} mostrarConfirmacao={false} />
+            <ItemDaCorrida key={c.id} corrida={c} marcada={marcadas.has(c.id)} aoMarcar={() => alternar(c.id)} mostrarConfirmacao={false} mostrarTurno />
           ))}
         </View>
       </ScrollView>
 
       {ids.length > 0 && (
-        <View style={estilos.barraDeAcoes}>
-          <TouchableOpacity style={[estilos.botao, { flex: 1 }]} disabled={enviando}
-            onPress={() => assumir('/app-motorista/corridas/assumir', { ids }, 'Corrida(s) assumida(s). Confirme em "Meu dia".')}>
-            {enviando ? <ActivityIndicator color="#FFF" /> : <Text style={estilos.textoBotao}>Assumir ({ids.length})</Text>}
-          </TouchableOpacity>
-        </View>
+        <BarraInferior>
+          <Botao titulo={`Confirmar (${ids.length})`} icone={Check} carregando={enviando} style={{ flex: 1 }}
+            onPress={() => assumir('/app-motorista/corridas/assumir', { ids }, `${plural(ids.length, 'Corrida confirmada', 'Corridas confirmadas')}. ${plural(ids.length, 'Ela saiu', 'Elas saíram')} das disponíveis; avise no grupo pelo "Meu dia".`)} />
+        </BarraInferior>
       )}
     </View>
   );

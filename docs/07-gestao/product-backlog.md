@@ -18,7 +18,7 @@
 
 ## Ordem de prioridade (próximas sprints)
 
-1. SCRUM-42 (segurança) → 2. SCRUM-44 (dados) → 3. SCRUM-43 (bug) → 4. SCRUM-47 / SCRUM-48 (resiliência e logs) → 5. SCRUM-50 (dashboards) → 6. SCRUM-49 → 7. SCRUM-45, SCRUM-46, SCRUM-51
+1. ~~SCRUM-42~~ e ~~SCRUM-43~~ concluídos em 05/12/2026 → 2. SCRUM-44 (dados) → 4. SCRUM-47 / SCRUM-48 (resiliência e logs) → 5. SCRUM-50 (dashboards) → 6. SCRUM-49 → 7. SCRUM-45, SCRUM-46, SCRUM-51
 
 
 ## SCRUM-2 · Cadastros de parceiros
@@ -169,7 +169,7 @@
 - [x] A alocação manual não é sobrescrita pelo robô
 
 ### SCRUM-43 – Rota POST /whatsapp/escala/rota-manual duplicada  
-`Bug` · **Should** · 2 SP · v1.2.0 · _To Do_ · labels: `rotas`, `debito`
+`Bug` · **Should** · 2 SP · v1.2.0 · _Done (05/12/2026)_ · labels: `rotas`, `debito`
 
 > A segunda definição nunca é executada pelo Express.
 
@@ -235,7 +235,7 @@
 - [x] App e localhost continuam funcionando
 
 ### SCRUM-42 – Exigir JWT nas rotas /whatsapp/*  
-`Task` · **Must** · 3 SP · v1.2.0 · _To Do_ · labels: `seguranca`, `debito`
+`Task` · **Must** · 3 SP · v1.2.0 · _Done (05/12/2026)_ · labels: `seguranca`, `debito`
 
 > Débito técnico: hoje as rotas /whatsapp/* dependem só do Nginx.
 

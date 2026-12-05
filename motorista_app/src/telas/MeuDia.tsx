@@ -1,31 +1,38 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import api, { mensagemDeErro } from '../api';
 import { diaMesCurto, iso } from '../datas';
-import { Corrida, MeuDia as Dia, MinhaRota, Turno } from '../tipos';
-import { estilos, LARANJA, VERDE } from '../tema';
+import { Corrida, MeuDia as Dia, MinhaRota, MinhaViagem, Turno } from '../tipos';
+import { CORES, estilos } from '../tema';
+import { BarraInferior, Botao, EtiquetaDoTurno, Selo } from '../componentes';
+import { ClipboardList, Ellipsis, LockOpen, Megaphone } from '../icones';
+import { plural, quantidade } from '../texto';
 import ItemDaCorrida from './ItemDaCorrida';
 
-const SITUACAO: Record<MinhaRota['situacao'], { texto: string; cor: string }> = {
-  RESPONSAVEL: { texto: 'Sua rota hoje', cor: '#1565C0' },
-  ASSUMIDA: { texto: 'Rota que você assumiu', cor: VERDE },
-  LIBERADA: { texto: 'Você liberou esta rota', cor: LARANJA },
+const SITUACAO: Record<MinhaRota['situacao'], { texto: string; tom: 'info' | 'sucesso' | 'alerta' }> = {
+  RESPONSAVEL: { texto: 'Sua rota', tom: 'info' },
+  ASSUMIDA: { texto: 'Rota confirmada', tom: 'sucesso' },
+  LIBERADA: { texto: 'Você liberou', tom: 'alerta' },
 };
 
 /**
  * Rotas e corridas do motorista no dia e turno (ida ou volta): confirmar, avisar no grupo
  * ou liberar passageiros (um, vários ou todos), liberar a rota toda e abrir o bloquinho.
  */
-export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho }: {
+export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, abrirLiberar, abrirBloquinhoDaViagem }: {
   data: Date;
   turno: Turno;
-  abrirEmbarques: (dataIso: string) => void;
-  abrirBloquinho: (rotaId: number, dataIso: string, titulo: string) => void;
+  abrirEmbarques: (dataIso: string, ids?: number[]) => void;
+  abrirBloquinho: (rotaId: number, dataIso: string, titulo: string, viagem?: number) => void;
+  abrirLiberar: (rotaId: number, titulo: string) => void;
+  abrirBloquinhoDaViagem: (viagemId: number, titulo: string) => void;
 }) {
   const [dia, setDia] = useState<Dia | null>(null);
   const [marcadas, setMarcadas] = useState<Set<number>>(new Set());
   const [carregando, setCarregando] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [escolhendoViagem, setEscolhendoViagem] = useState<MinhaViagem[] | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -55,6 +62,46 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho }: 
   };
 
   const ids = [...marcadas];
+  const nomeDaRota = (item: MinhaRota) => `${(item.rota.ordem || '').trim()} · ${turno === 'IDA' ? 'Ida' : 'Volta'}`;
+  const numerosDasViagens = (item: MinhaRota) => [...new Set(item.corridas.map(c => c.viagem?.numero).filter((n): n is number => !!n))].sort((a, b) => a - b);
+
+  /** Liberar: a rota toda, ou passageiros/endereços escolhidos. */
+  const opcoesDeLiberar = (item: MinhaRota) => Alert.alert('Liberar', `O que liberar da ${(item.rota.ordem || '').trim()}?`, [
+    { text: 'Passageiros ou endereços', onPress: () => abrirLiberar(item.rota.id, nomeDaRota(item)) },
+    { text: 'Rota toda', style: 'destructive', onPress: () => liberarRota(item) },
+  ], { cancelable: true });
+
+  /** Bloquinho: com a rota dividida, escolhe a viagem. */
+  const abrirBloquinhoDaRota = (item: MinhaRota) => {
+    const numeros = numerosDasViagens(item);
+    if (numeros.length <= 1) { abrirBloquinho(item.rota.id, item.dataViagem, nomeDaRota(item)); return; }
+    Alert.alert('Bloquinho', 'De qual viagem?', numeros.slice(0, 3).map(n => ({
+      text: `Viagem ${n}`, onPress: () => abrirBloquinho(item.rota.id, item.dataViagem, `${nomeDaRota(item)} · Viagem ${n}`, n),
+    })), { cancelable: true });
+  };
+
+  const rotuloDaViagem = (v: MinhaViagem) => `${v.rotas.join(' + ')} · Viagem ${v.numero}`;
+
+  /** Mais ações da seleção: liberar, nova viagem (pode juntar rotas diferentes), mover/compilar numa viagem. */
+  const maisAcoes = () => Alert.alert(plural(ids.length, 'Passageiro marcado', 'Passageiros marcados'), quantidade(ids.length, 'passageiro', 'passageiros'), [
+    { text: 'Liberar', style: 'destructive', onPress: liberar },
+    { text: 'Nova viagem', onPress: () => executar('/app-motorista/corridas/separar', { ids }, 'Nova viagem criada, com bloquinho e valor próprios.') },
+    { text: 'Mover para viagem…', onPress: escolherViagem },
+  ], { cancelable: true });
+
+  /** Compilar: escolhe a viagem de destino (mesmo dia da corrida; até 4 endereços). */
+  const escolherViagem = () => {
+    const todas = dia ? [...dia.rotas.flatMap(r => r.corridas), ...dia.avulsas] : [];
+    const datas = new Set(todas.filter(c => marcadas.has(c.id)).map(c => c.dataViagem));
+    const opcoes = (dia?.viagens ?? []).filter(v => datas.has(v.dataViagem));
+    if (opcoes.length === 0) { Alert.alert('Sem viagem', 'Ainda não há viagem. Use "Nova viagem" ou avise os passageiros no grupo primeiro.'); return; }
+    setEscolhendoViagem(opcoes);
+  };
+
+  const moverPara = (v: MinhaViagem) => {
+    setEscolhendoViagem(null);
+    executar('/app-motorista/corridas/mover', { ids, viagemId: v.id }, `${plural(ids.length, 'Passageiro movido', 'Passageiros movidos')} para ${rotuloDaViagem(v)}.`);
+  };
   const marcarTodos = (corridas: Corrida[]) => setMarcadas(atual => {
     const nova = new Set(atual);
     const todasMarcadas = corridas.every(c => nova.has(c.id));
@@ -62,92 +109,128 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho }: 
     return nova;
   });
 
-  const confirmar = () => executar('/app-motorista/corridas/confirmar', { ids }, 'Confirmado. Quando quiser, toque em "Avisar no grupo".');
-  const avisar = () => Alert.alert('Avisar no grupo', `O bot manda no grupo dos passageiros a confirmação de ${ids.length} passageiro(s), com o seu nome.`, [
+  /** Avisar no grupo = confirmar para os passageiros: abre a tela dos horários de embarque dos marcados. */
+  const avisar = () => {
+    abrirEmbarques(iso(data), ids);
+    setMarcadas(new Set());
+  };
+  const liberar = () => Alert.alert(plural(ids.length, 'Liberar passageiro', 'Liberar passageiros'),
+    `Abrir mão de ${quantidade(ids.length, 'passageiro', 'passageiros')}? ${plural(ids.length, 'Ele fica disponível', 'Eles ficam disponíveis')} para outro motorista.`, [
     { text: 'Cancelar', style: 'cancel' },
-    { text: 'Avisar', onPress: () => executar('/app-motorista/corridas/avisar', { ids }, 'Aviso enviado. Sai no grupo em instantes.') },
-  ]);
-  const liberar = () => Alert.alert('Liberar passageiros', `Abrir mão de ${ids.length} passageiro(s)? Eles ficam disponíveis para outro motorista.`, [
-    { text: 'Cancelar', style: 'cancel' },
-    { text: 'Liberar', style: 'destructive', onPress: () => executar('/app-motorista/corridas/liberar', { ids }, 'Liberado. Os outros motoristas foram avisados.') },
+    { text: 'Liberar', style: 'destructive', onPress: () => executar('/app-motorista/corridas/liberar', { ids }, `${plural(ids.length, 'Passageiro liberado', 'Passageiros liberados')}. Os outros motoristas foram avisados.`) },
   ]);
   const liberarRota = (item: MinhaRota) => Alert.alert('Liberar a rota toda', `Abrir mão da ${(item.rota.ordem || '').trim()} neste dia? Os pedidos atuais e os próximos ficam disponíveis e não chegam mais para você.`, [
     { text: 'Cancelar', style: 'cancel' },
     { text: 'Liberar rota', style: 'destructive', onPress: () => executar('/app-motorista/rotas/liberar', { rotaId: item.rota.id, data: item.dataViagem, escala: iso(data), turno }, 'Rota liberada. Os outros motoristas foram avisados.') },
   ]);
 
-  const lista = (corridas: Corrida[]) => corridas.length === 0
-    ? <Text style={estilos.vazio}>Nenhum pedido ainda.</Text>
-    : corridas.map(c => <ItemDaCorrida key={c.id} corrida={c} marcada={marcadas.has(c.id)} aoMarcar={() => alternar(c.id)} />);
+  const lista = (corridas: Corrida[], foraDaRota = false) => {
+    if (corridas.length === 0) return <Text style={estilos.vazio}>Nenhum pedido ainda.</Text>;
+    const dividida = new Set(corridas.map(c => c.viagem?.numero ?? 1)).size > 1;
+    const ordenadas = [...corridas].sort((a, b) => (a.viagem?.numero ?? 0) - (b.viagem?.numero ?? 0));
+    return ordenadas.map(c => <ItemDaCorrida key={c.id} corrida={c} marcada={marcadas.has(c.id)} aoMarcar={() => alternar(c.id)} mostrarViagem={dividida} mostrarTurno={foraDaRota} />);
+  };
 
   const todas = dia ? [...dia.rotas.flatMap(r => r.corridas), ...dia.avulsas] : [];
-  const confirmadas = todas.filter(c => c.confirmada);
+  const naoAvisadas = todas.filter(c => !c.avisada);
 
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={estilos.conteudo} refreshControl={<RefreshControl refreshing={carregando} onRefresh={carregar} />}>
-        {!dia && carregando && <ActivityIndicator style={{ marginTop: 30 }} color="#111" />}
+        {!dia && carregando && <ActivityIndicator style={{ marginTop: 30 }} color={CORES.tinta} />}
         {dia && dia.rotas.length === 0 && dia.avulsas.length === 0 && (
           <Text style={estilos.vazio}>Você não tem rota nem corrida de {turno === 'IDA' ? 'ida' : 'volta'} nesta escala.</Text>
         )}
 
         {dia?.rotas.map(item => (
           <View key={item.rota.id} style={estilos.cartao}>
-            <Text style={estilos.bloco}>{(item.rota.ordem || '').trim()} · {item.rota.horario}</Text>
-            <Text style={estilos.detalhe}>{item.rota.tipo === 'ROTA_MADRUGADA' ? '🌌 Madrugada' : '🌅 Tarde'} · roda em {diaMesCurto(item.dataViagem)}</Text>
+            <View style={local.cabecalho}>
+              <EtiquetaDoTurno tipo={item.rota.tipo} />
+              <Text style={local.quando}>{diaMesCurto(item.dataViagem)} · {item.rota.horario}</Text>
+            </View>
+            <Text style={local.rota}>{(item.rota.ordem || '').trim()}</Text>
             <Text style={estilos.detalhe}>{item.rota.nome}</Text>
-            <Text style={[estilos.etiqueta, { color: SITUACAO[item.situacao].cor }]}>{SITUACAO[item.situacao].texto}</Text>
+            <Selo texto={SITUACAO[item.situacao].texto} tom={SITUACAO[item.situacao].tom} />
             {item.situacao === 'LIBERADA'
               ? <Text style={estilos.vazio}>Os pedidos desta rota ficam disponíveis para os outros motoristas.</Text>
               : <>
                   {item.corridas.length > 0 && (
-                    <TouchableOpacity onPress={() => marcarTodos(item.corridas)} style={{ alignSelf: 'flex-end', paddingVertical: 6 }}>
-                      <Text style={{ fontWeight: '800', color: '#1565C0' }}>
-                        {item.corridas.every(c => marcadas.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}
-                      </Text>
-                    </TouchableOpacity>
+                    <Pressable onPress={() => marcarTodos(item.corridas)} style={{ alignSelf: 'flex-end', paddingVertical: 6 }} hitSlop={6}>
+                      <Text style={local.link}>{item.corridas.every(c => marcadas.has(c.id)) ? 'Desmarcar todos' : 'Marcar todos'}</Text>
+                    </Pressable>
                   )}
                   {lista(item.corridas)}
-                  <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                    <TouchableOpacity style={[estilos.botao, { flex: 1 }]} disabled={enviando}
-                      onPress={() => abrirBloquinho(item.rota.id, item.dataViagem, `${(item.rota.ordem || '').trim()} · ${turno === 'IDA' ? 'Ida' : 'Volta'}`)}>
-                      <Text style={estilos.textoBotao}>📋 Bloquinho</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={[estilos.botaoContorno, { flex: 1 }]} onPress={() => liberarRota(item)} disabled={enviando}>
-                      <Text style={estilos.textoContorno}>Liberar a rota</Text>
-                    </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+                    <Botao titulo={numerosDasViagens(item).length > 1 ? 'Bloquinhos' : 'Bloquinho'} icone={ClipboardList} onPress={() => abrirBloquinhoDaRota(item)} desativado={enviando} style={{ flex: 1 }} />
+                    <Botao titulo="Liberar" tipo="perigo" icone={LockOpen} onPress={() => opcoesDeLiberar(item)} desativado={enviando} style={{ flex: 1 }} />
                   </View>
                 </>}
           </View>
         ))}
 
-        {!!dia?.avulsas.length && (
+        {!!dia?.viagens.length && (
           <View style={estilos.cartao}>
-            <Text style={estilos.bloco}>Corridas que você assumiu</Text>
-            {lista(dia.avulsas)}
+            <Text style={estilos.bloco}>Minhas viagens</Text>
+            {dia.viagens.map(v => (
+              <View key={v.id} style={estilos.linha}>
+                <View style={{ flex: 1 }}>
+                  <Text style={estilos.nome}>{rotuloDaViagem(v)}</Text>
+                  <Text style={estilos.detalhe}>
+                    {quantidade(v.passageiros, 'passageiro', 'passageiros')} · {v.enderecos} de 4 {plural(v.enderecos, 'endereço', 'endereços')}
+                  </Text>
+                  {v.compilada && <Selo texto="Compilada" tom="info" />}
+                </View>
+                <Botao titulo="Bloquinho" tipo="secundario" icone={ClipboardList} onPress={() => abrirBloquinhoDaViagem(v.id, rotuloDaViagem(v))} style={{ paddingVertical: 8, minHeight: 38 }} />
+              </View>
+            ))}
           </View>
         )}
 
-        {turno === 'IDA' && confirmadas.length > 0 && (
-          <TouchableOpacity style={[estilos.botao, { marginTop: 18 }]} onPress={() => abrirEmbarques(iso(data))}>
-            <Text style={estilos.textoBotao}>🚨 Horários de embarque ({confirmadas.length})</Text>
-          </TouchableOpacity>
+        {!!dia?.avulsas.length && (
+          <View style={estilos.cartao}>
+            <Text style={estilos.bloco}>{plural(dia.avulsas.length, 'Corrida que você assumiu', 'Corridas que você assumiu')}</Text>
+            {lista(dia.avulsas, true)}
+          </View>
+        )}
+
+        {naoAvisadas.length > 0 && (
+          <Botao titulo={`Avisar no grupo · ${quantidade(naoAvisadas.length, 'passageiro', 'passageiros')}`} icone={Megaphone} onPress={() => abrirEmbarques(iso(data), naoAvisadas.map(c => c.id))} style={{ marginTop: 16 }} />
         )}
       </ScrollView>
 
-      {ids.length > 0 && (
-        <View style={estilos.barraDeAcoes}>
-          <TouchableOpacity style={[estilos.botao, { flex: 1, backgroundColor: VERDE, paddingHorizontal: 6 }]} onPress={confirmar} disabled={enviando}>
-            {enviando ? <ActivityIndicator color="#FFF" /> : <Text style={estilos.textoBotao}>Confirmar ({ids.length})</Text>}
-          </TouchableOpacity>
-          <TouchableOpacity style={[estilos.botao, { flex: 1, paddingHorizontal: 6 }]} onPress={avisar} disabled={enviando}>
-            <Text style={estilos.textoBotao}>Avisar no grupo</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[estilos.botaoContorno, { flex: 1, paddingVertical: 12, paddingHorizontal: 6 }]} onPress={liberar} disabled={enviando}>
-            <Text style={estilos.textoContorno}>Liberar ({ids.length})</Text>
-          </TouchableOpacity>
+      <Modal visible={!!escolhendoViagem} transparent animationType="fade" onRequestClose={() => setEscolhendoViagem(null)}>
+        <View style={local.fundoModal}>
+          <View style={local.modal}>
+            <Text style={estilos.bloco}>Mover para qual viagem?</Text>
+            <Text style={estilos.nota}>Dá para juntar corridas de rotas diferentes (até 4 endereços por viagem).</Text>
+            {(escolhendoViagem ?? []).map(v => (
+              <Pressable key={v.id} style={estilos.linha} onPress={() => moverPara(v)}>
+                <View style={{ flex: 1 }}>
+                  <Text style={estilos.nome}>{rotuloDaViagem(v)}</Text>
+                  <Text style={estilos.detalhe}>{quantidade(v.passageiros, 'passageiro', 'passageiros')} · {v.enderecos} de 4 {plural(v.enderecos, 'endereço', 'endereços')}</Text>
+                </View>
+              </Pressable>
+            ))}
+            <Botao titulo="Cancelar" tipo="secundario" onPress={() => setEscolhendoViagem(null)} style={{ marginTop: 12 }} />
+          </View>
         </View>
+      </Modal>
+
+      {ids.length > 0 && (
+        <BarraInferior>
+          <Botao titulo={`Avisar no grupo (${ids.length})`} icone={Megaphone} onPress={avisar} carregando={enviando} style={{ flex: 2 }} />
+          <Botao titulo="Mais" tipo="secundario" icone={Ellipsis} onPress={maisAcoes} desativado={enviando} style={{ flex: 1 }} />
+        </BarraInferior>
       )}
     </View>
   );
 }
+
+const local = StyleSheet.create({
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  quando: { fontSize: 12, fontWeight: '700', color: CORES.suave },
+  rota: { fontSize: 18, fontWeight: '800', color: CORES.tinta, marginTop: 8 },
+  link: { fontWeight: '700', color: CORES.info },
+  fundoModal: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'center', padding: 24 },
+  modal: { backgroundColor: CORES.cartao, borderRadius: 18, padding: 20 },
+});

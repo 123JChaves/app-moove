@@ -78,9 +78,9 @@
 | Fonte | Usuário externo ou usuário sem permissão |
 | Estímulo | Abre a API direto no navegador ou chama um endpoint de escrita sem o papel necessário |
 | Resposta | Nginx devolve **403** para navegação direta; a API devolve **401/403** pelo JWT + RBAC |
-| **Medida** | 100% das rotas de escrita de cadastros protegidas por `autenticar` + `autorizar` |
+| **Medida** | 100% das rotas protegidas por token, menos a saúde e os três logins (verificado pelo teste `RotasProtegidas.test.ts`) |
 | Tática | Nginx (bloqueio + rate limit 20 r/s), JWT, RBAC (`DicionarioRbac`) |
-| Débito conhecido | As rotas `/whatsapp/*` ainda não exigem JWT. Ver backlog **SCRUM-42** |
+| Situação | Resolvido em 05/12/2026: `/whatsapp/*`, `/atribuicao/*`, administradores, usuários e empresas passaram a exigir JWT (SCRUM-42) |
 
 ### QS-07 – Observabilidade: diagnóstico
 | Parte | Descrição |

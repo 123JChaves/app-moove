@@ -30,8 +30,9 @@ tags:
   - name: Passageiros
   - name: Usuários
   - name: Escala (WhatsApp)
-    description: Fila de joinhas, geração e ajustes da escala. Exigem o bot inicializado (senão 503).
+    description: Fila de joinhas, geração e ajustes da escala. Exigem JWT com USUARIO_GERENCIAR_ESCALA (401/403) e o bot inicializado (senão 503).
   - name: Atribuição
+    description: Geração antiga da escala. Exige JWT com USUARIO_GERENCIAR_ESCALA.
   - name: Endereçamento
 
 paths:
@@ -198,8 +199,7 @@ paths:
   /empresas:
     get:
       tags: [Empresas]
-      summary: Lista empresas (cache-aside, TTL 600 s)
-      security: []
+      summary: Lista empresas (cache-aside, TTL 600 s). Permissão USUARIO_LISTAR
       responses:
         "200":
           description: Empresas
@@ -263,8 +263,7 @@ paths:
   /empresa/completa/{id}:
     get:
       tags: [Empresas]
-      summary: Empresa com logo e passageiros
-      security: []
+      summary: Empresa com logo e passageiros. Permissão USUARIO_LISTAR
       parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
         "200": { description: Empresa completa }
@@ -395,7 +394,7 @@ paths:
   /usuarios:
     get:
       tags: [Usuários]
-      summary: Lista usuários
+      summary: Lista usuários (permissão USUARIO_LISTAR_ADMIN)
       responses:
         "200":
           description: Usuários
@@ -426,7 +425,7 @@ paths:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
       tags: [Usuários]
-      summary: Mostra usuário
+      summary: Mostra usuário (permissão USUARIO_LISTAR)
       responses:
         "200": { description: Usuário }
     put:
@@ -625,7 +624,38 @@ paths:
       responses:
         "200": { description: Status alterado }
 
-  # ------------------------------------------------------------------ ATRIBUIÇÃO
+  # ------------------------------------------------------------------ ADMINISTRADORES (legado)
+  /administradores:
+    get:
+      tags: [Usuários]
+      summary: Lista administradores (permissão USUARIO_LISTAR_ADMIN)
+      responses:
+        "200": { description: Administradores }
+  /administrador:
+    post:
+      tags: [Usuários]
+      summary: Cadastra administrador (permissão USUARIO_CRIAR_USUARIO)
+      responses:
+        "201": { description: Criado }
+  /administrador/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Usuários]
+      summary: Mostra administrador (permissão USUARIO_LISTAR_ADMIN)
+      responses:
+        "200": { description: Administrador }
+    put:
+      tags: [Usuários]
+      summary: Edita administrador (permissão USUARIO_EDITAR)
+      responses:
+        "200": { description: Editado }
+    delete:
+      tags: [Usuários]
+      summary: Exclui administrador (permissão USUARIO_DELETAR)
+      responses:
+        "200": { description: Excluído }
+
+  # ------------------------------------------------------------------ ATRIBUIÇÃO (permissão USUARIO_GERENCIAR_ESCALA)
   /atribuicao/gerar:
     post:
       tags: [Atribuição]
@@ -666,12 +696,26 @@ paths:
       summary: Lista bairros
       responses:
         "200": { description: Bairros }
+  /bairro/{id}:
+    delete:
+      tags: [Endereçamento]
+      summary: Exclui bairro (permissão USUARIO_DELETAR; antes era DELETE /delete/{id})
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Excluído }
   /cidades:
     get:
       tags: [Endereçamento]
       summary: Lista cidades
       responses:
         "200": { description: Cidades }
+  /cidade/{id}:
+    delete:
+      tags: [Endereçamento]
+      summary: Exclui cidade (permissão USUARIO_DELETAR; antes era DELETE /cidade, sem id)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Excluída }
   /estados:
     get:
       tags: [Endereçamento]
@@ -761,7 +805,7 @@ paths:
   /escala-rotativa/publicar:
     post:
       tags: [Escala rotativa]
-      summary: Envia no grupo dos motoristas a escala (turno=escala) ou as listas gerais de ida e volta (turno=tarde → tarde do dia; turno=madrugada → madrugada seguinte)
+      summary: Envia no grupo dos motoristas a escala (turno=escala) ou a lista geral das rotas, ✅ = pediu a ida (turno=tarde → tarde do dia; turno=madrugada → madrugada seguinte)
       requestBody:
         content: { application/json: { schema: { type: object, properties: { data: { type: string, format: date } } } } }
       responses: { "200": { description: Enviada } }
@@ -973,7 +1017,7 @@ paths:
   /app-motorista/corridas/confirmar:
     post:
       tags: [App dos motoristas]
-      summary: Confirma corridas (sem mensagem; o aviso no grupo é em /avisar)
+      summary: Confirma corridas sem avisar ninguém (o app não usa mais; avisar, assumir e montar viagens já confirmam)
       security: [{ tokenMotorista: [] }]
       requestBody:
         required: true
@@ -1007,7 +1051,7 @@ paths:
   /app-motorista/corridas/assumir:
     post:
       tags: [App dos motoristas]
-      summary: Assume corridas disponíveis
+      summary: Confirma corridas disponíveis (tira a disponibilidade dos outros motoristas; o primeiro leva)
       security: [{ tokenMotorista: [] }]
       requestBody:
         required: true
@@ -1060,7 +1104,7 @@ paths:
   /app-motorista/embarques:
     post:
       tags: [App dos motoristas]
-      summary: Publica os horários de embarque no grupo dos passageiros
+      summary: Avisar no grupo — confirma as corridas e publica a confirmação com os horários de embarque no grupo dos passageiros
       security: [{ tokenMotorista: [] }]
       requestBody:
         required: true
@@ -1101,7 +1145,7 @@ paths:
   /app-motorista/corridas/avisar:
     post:
       tags: [App dos motoristas]
-      summary: Avisa no grupo dos passageiros as confirmações escolhidas (uma mensagem por grupo, dia e turno)
+      summary: Confirma e avisa no grupo dos passageiros as corridas escolhidas (uma mensagem por grupo, dia e turno)
       security: [{ tokenMotorista: [] }]
       requestBody:
         required: true

@@ -187,6 +187,6 @@
 <rect x="1331" y="914" width="438" height="46" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
 <circle cx="1355" cy="937" r="13" fill="#2E7D32"/>
 <text x="1355" y="942" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">6</text>
-<text x="1379" y="934" font-size="13.5" font-weight="700" fill="#1B3A1D">Listas gerais 10h00 / 16h00</text>
-<text x="1379" y="951" font-size="12" fill="#1B3A1D">ida e volta · ✅ quem pediu · admin republica</text>
+<text x="1379" y="934" font-size="13.5" font-weight="700" fill="#1B3A1D">Lista geral 10h00 / 16h00</text>
+<text x="1379" y="951" font-size="12" fill="#1B3A1D">✅ quem pediu a ida · admin republica</text>
 </svg>

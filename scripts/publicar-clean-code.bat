@@ -1,6 +1,10 @@
 @echo off
 chcp 65001 >nul
 setlocal
+echo [OBSOLETO] Este script era so para a primeira publicacao da branch SCRUM-71.
+echo Use scripts\publicar.bat, que envia tudo na branch atual.
+pause
+exit /b 1
 REM Publica no GitHub: clean code do bot (SCRUM-71) + pendencias de 25/11 (SDK 58, tela Auditoria, login do admin, tunel)
 set "BRANCH=SCRUM-71-clean-code-e-escala-rotativa"
 set "T1=Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
