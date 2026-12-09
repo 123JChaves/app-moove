@@ -71,6 +71,7 @@ npm run docker:reiniciar:frontend    # reinicia o app de gestão (idem :motorist
 npm run docker:reiniciar:tudo        # reinicia todos os containers de pé e, por último, o nginx
 npm run docker:reiniciar:servidor    # só backend + auditoria e, por último, o nginx
 npm run docker:rebuild:motorista     # refaz o app dos motoristas do zero (depois de mudar dependências; idem :tunnel)
+npm run docker:rebuild:frontend      # refaz o app de gestão do zero (ex.: ícones Lucide; idem :tunnel)
 npm run docker:logs:motorista        # log/QR Code do app dos motoristas (idem :frontend)
 npm run docker:relogio               # hora do container do back-end
 npm run docker:relogio:corrigir      # acerta o relógio do Docker e reinicia o back-end

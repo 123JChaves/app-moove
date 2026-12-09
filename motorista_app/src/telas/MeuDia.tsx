@@ -6,9 +6,10 @@ import { diaMesCurto, iso } from '../datas';
 import { Corrida, MeuDia as Dia, MinhaRota, MinhaViagem, Turno } from '../tipos';
 import { CORES, estilos } from '../tema';
 import { BarraInferior, Botao, EtiquetaDoTurno, Selo } from '../componentes';
-import { ClipboardList, Ellipsis, LockOpen, Megaphone } from '../icones';
+import { ClipboardList, Ellipsis, LockOpen, Megaphone, Undo2 } from '../icones';
 import { plural, quantidade } from '../texto';
 import ItemDaCorrida from './ItemDaCorrida';
+import { marcarTodos as marcarTodosDaRota, naoAvisadas as faltamAvisar, numerosDasViagens, todasAsCorridas } from '../regras';
 
 const SITUACAO: Record<MinhaRota['situacao'], { texto: string; tom: 'info' | 'sucesso' | 'alerta' }> = {
   RESPONSAVEL: { texto: 'Sua rota', tom: 'info' },
@@ -63,7 +64,12 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
 
   const ids = [...marcadas];
   const nomeDaRota = (item: MinhaRota) => `${(item.rota.ordem || '').trim()} · ${turno === 'IDA' ? 'Ida' : 'Volta'}`;
-  const numerosDasViagens = (item: MinhaRota) => [...new Set(item.corridas.map(c => c.viagem?.numero).filter((n): n is number => !!n))].sort((a, b) => a - b);
+
+  /** Quem liberou a rota pode pegá-la de volta enquanto ninguém assumiu. */
+  const pegarDeVolta = (item: MinhaRota) => Alert.alert('Pegar de volta', `Voltar a atender a ${(item.rota.ordem || '').trim()} neste dia, ida e volta? Os pedidos esperando voltam para você.`, [
+    { text: 'Cancelar', style: 'cancel' },
+    { text: 'Pegar de volta', onPress: () => executar('/app-motorista/rotas/assumir', { rotaId: item.rota.id, data: item.dataViagem, escala: iso(data), turno }, 'A rota voltou para você. Avise os passageiros no grupo quando quiser.') },
+  ]);
 
   /** Liberar: a rota toda, ou passageiros/endereços escolhidos. */
   const opcoesDeLiberar = (item: MinhaRota) => Alert.alert('Liberar', `O que liberar da ${(item.rota.ordem || '').trim()}?`, [
@@ -91,7 +97,7 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
 
   /** Compilar: escolhe a viagem de destino (mesmo dia da corrida; até 4 endereços). */
   const escolherViagem = () => {
-    const todas = dia ? [...dia.rotas.flatMap(r => r.corridas), ...dia.avulsas] : [];
+    const todas = todasAsCorridas(dia);
     const datas = new Set(todas.filter(c => marcadas.has(c.id)).map(c => c.dataViagem));
     const opcoes = (dia?.viagens ?? []).filter(v => datas.has(v.dataViagem));
     if (opcoes.length === 0) { Alert.alert('Sem viagem', 'Ainda não há viagem. Use "Nova viagem" ou avise os passageiros no grupo primeiro.'); return; }
@@ -102,12 +108,7 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
     setEscolhendoViagem(null);
     executar('/app-motorista/corridas/mover', { ids, viagemId: v.id }, `${plural(ids.length, 'Passageiro movido', 'Passageiros movidos')} para ${rotuloDaViagem(v)}.`);
   };
-  const marcarTodos = (corridas: Corrida[]) => setMarcadas(atual => {
-    const nova = new Set(atual);
-    const todasMarcadas = corridas.every(c => nova.has(c.id));
-    corridas.forEach(c => (todasMarcadas ? nova.delete(c.id) : nova.add(c.id)));
-    return nova;
-  });
+  const marcarTodos = (corridas: Corrida[]) => setMarcadas(atual => marcarTodosDaRota(atual, corridas));
 
   /** Avisar no grupo = confirmar para os passageiros: abre a tela dos horários de embarque dos marcados. */
   const avisar = () => {
@@ -115,13 +116,13 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
     setMarcadas(new Set());
   };
   const liberar = () => Alert.alert(plural(ids.length, 'Liberar passageiro', 'Liberar passageiros'),
-    `Abrir mão de ${quantidade(ids.length, 'passageiro', 'passageiros')}? ${plural(ids.length, 'Ele fica disponível', 'Eles ficam disponíveis')} para outro motorista.`, [
+    `Abrir mão de ${quantidade(ids.length, 'passageiro', 'passageiros')}? ${plural(ids.length, 'Ele fica disponível', 'Eles ficam disponíveis')} para outro motorista, na ida e na volta.`, [
     { text: 'Cancelar', style: 'cancel' },
-    { text: 'Liberar', style: 'destructive', onPress: () => executar('/app-motorista/corridas/liberar', { ids }, `${plural(ids.length, 'Passageiro liberado', 'Passageiros liberados')}. Os outros motoristas foram avisados.`) },
+    { text: 'Liberar', style: 'destructive', onPress: () => executar('/app-motorista/corridas/liberar', { ids }, `${plural(ids.length, 'Passageiro liberado', 'Passageiros liberados')}. Os outros motoristas foram avisados. Se ninguém assumir, você pode pegar de volta em Disponíveis.`) },
   ]);
-  const liberarRota = (item: MinhaRota) => Alert.alert('Liberar a rota toda', `Abrir mão da ${(item.rota.ordem || '').trim()} neste dia? Os pedidos atuais e os próximos ficam disponíveis e não chegam mais para você.`, [
+  const liberarRota = (item: MinhaRota) => Alert.alert('Liberar a rota toda', `Abrir mão da ${(item.rota.ordem || '').trim()} neste dia, ida e volta? Os pedidos atuais e os próximos ficam disponíveis e não chegam mais para você.`, [
     { text: 'Cancelar', style: 'cancel' },
-    { text: 'Liberar rota', style: 'destructive', onPress: () => executar('/app-motorista/rotas/liberar', { rotaId: item.rota.id, data: item.dataViagem, escala: iso(data), turno }, 'Rota liberada. Os outros motoristas foram avisados.') },
+    { text: 'Liberar rota', style: 'destructive', onPress: () => executar('/app-motorista/rotas/liberar', { rotaId: item.rota.id, data: item.dataViagem, escala: iso(data), turno }, 'Rota liberada. Os outros motoristas foram avisados. Se ninguém assumir, você pode pegar de volta em Disponíveis.') },
   ]);
 
   const lista = (corridas: Corrida[], foraDaRota = false) => {
@@ -131,8 +132,7 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
     return ordenadas.map(c => <ItemDaCorrida key={c.id} corrida={c} marcada={marcadas.has(c.id)} aoMarcar={() => alternar(c.id)} mostrarViagem={dividida} mostrarTurno={foraDaRota} />);
   };
 
-  const todas = dia ? [...dia.rotas.flatMap(r => r.corridas), ...dia.avulsas] : [];
-  const naoAvisadas = todas.filter(c => !c.avisada);
+  const naoAvisadas = faltamAvisar(dia);
 
   return (
     <View style={{ flex: 1 }}>
@@ -152,7 +152,11 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
             <Text style={estilos.detalhe}>{item.rota.nome}</Text>
             <Selo texto={SITUACAO[item.situacao].texto} tom={SITUACAO[item.situacao].tom} />
             {item.situacao === 'LIBERADA'
-              ? <Text style={estilos.vazio}>Os pedidos desta rota ficam disponíveis para os outros motoristas.</Text>
+              ? <>
+                  <Text style={estilos.vazio}>Os pedidos desta rota estão disponíveis. Se ninguém assumir, você pode pegar de volta.</Text>
+                  <Botao titulo="Pegar a rota de volta" tipo="secundario" icone={Undo2} desativado={enviando}
+                    onPress={() => pegarDeVolta(item)} />
+                </>
               : <>
                   {item.corridas.length > 0 && (
                     <Pressable onPress={() => marcarTodos(item.corridas)} style={{ alignSelf: 'flex-end', paddingVertical: 6 }} hitSlop={6}>
@@ -188,7 +192,8 @@ export default function MeuDia({ data, turno, abrirEmbarques, abrirBloquinho, ab
 
         {!!dia?.avulsas.length && (
           <View style={estilos.cartao}>
-            <Text style={estilos.bloco}>{plural(dia.avulsas.length, 'Corrida que você assumiu', 'Corridas que você assumiu')}</Text>
+            <Text style={estilos.bloco}>{plural(dia.avulsas.length, 'Corrida avulsa', 'Corridas avulsas')}</Text>
+            <Text style={estilos.detalhe}>Fora das suas rotas (assumidas ou atribuídas pelo admin). Marque e toque em Avisar no grupo para confirmar com o horário de embarque.</Text>
             {lista(dia.avulsas, true)}
           </View>
         )}

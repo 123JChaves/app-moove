@@ -6,6 +6,7 @@ import { ComIcone, EtiquetaDoTurno, Marcador, Selo } from '../componentes';
 import { CheckCheck, CircleDashed, MapPin } from '../icones';
 import { CORES } from '../tema';
 import { estilos } from '../tema';
+import { selosDaCorrida } from '../regras';
 
 /** Passageiro com marcação (para confirmar, avisar, liberar ou mover vários de uma vez). */
 export default function ItemDaCorrida({ corrida, marcada, aoMarcar, mostrarConfirmacao = true, mostrarViagem = false, mostrarTurno = false }: {
@@ -40,6 +41,7 @@ export default function ItemDaCorrida({ corrida, marcada, aoMarcar, mostrarConfi
           {mostrarTurno && <View style={{ marginTop: 6 }}><EtiquetaDoTurno tipo={corrida.rota?.tipo} /></View>}
           {mostrarTurno && <Selo texto={diaMesCurto(corrida.dataViagem)} />}
           {mostrarViagem && corrida.viagem && <Selo texto={`Viagem ${corrida.viagem.numero}`} tom="info" />}
+          {selosDaCorrida(corrida).map(texto => <Selo key={texto} texto={texto} tom={texto.startsWith('Sem pedido') ? 'alerta' : 'info'} />)}
         </View>
       </View>
     </Pressable>

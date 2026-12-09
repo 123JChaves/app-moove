@@ -1,10 +1,10 @@
 # Moove — Endpoints da API
 
-Atualizado em 05/12/2026. Referência legível de todos os endpoints; o contrato formal está em [openapi.yaml](openapi.yaml) (backend) e [auditoria-openapi.yaml](auditoria-openapi.yaml).
+Atualizado em 08/12/2026. Referência legível de todos os endpoints; o contrato formal está em [openapi.yaml](openapi.yaml) (backend) e [auditoria-openapi.yaml](auditoria-openapi.yaml).
 
 ## Visão geral
 
-A API do Moove tem 142 endpoints em dois serviços (135 no backend, 7 na auditoria): o backend (`whatsappBot`, porta 8085) e o serviço de auditoria (porta 8090). Tudo passa pelo nginx, que encaminha `/auditoria/*` para a auditoria e o resto para o backend.
+A API do Moove tem 143 endpoints em dois serviços (136 no backend, 7 na auditoria): o backend (`whatsappBot`, porta 8085) e o serviço de auditoria (porta 8090). Tudo passa pelo nginx, que encaminha `/auditoria/*` para a auditoria e o resto para o backend.
 
 | Item | Valor |
 | --- | --- |
@@ -65,19 +65,19 @@ CRUD dos dados base, usado pelo app de gestão. O padrão é o mesmo em todos: l
 
 | Método | Caminho | Acesso | O que faz |
 | --- | --- | --- | --- |
-| GET | `/motoristas` | JWT + LISTAR | Lista os motoristas. |
+| GET | `/motoristas` | JWT + LISTAR | Lista os motoristas. Com `?nome=abc` (mín. 3 letras): só os que começam com o termo, até 20 (barra de busca). |
 | GET | `/motorista/:id` | JWT + LISTAR | Mostra um motorista. |
 | POST | `/motorista` | JWT + CRIAR | Cadastra um motorista. |
 | PUT | `/motorista/:id` | JWT + EDITAR | Edita um motorista (nome, WhatsApp, se faz rota etc.). |
 | PATCH | `/motoristas/:id/status` | JWT + EDITAR | Ativa ou desativa: `{ ativo: true \| false }`. |
 | DELETE | `/motorista/:id` | JWT + DELETAR | Apaga um motorista. |
-| GET | `/passageiros` | JWT + LISTAR | Lista os passageiros. |
+| GET | `/passageiros` | JWT + LISTAR | Lista os passageiros. Com `?nome=abc` (mín. 3 letras): só os que começam com o termo, até 20. |
 | GET | `/passageiro/:id` | JWT + LISTAR | Mostra um passageiro. |
 | GET | `/passageiros/disponiveis/:empresaId` | JWT + LISTAR | Passageiros da empresa que ainda não estão em nenhuma rota. |
 | POST | `/passageiro` | JWT + CRIAR | Cadastra um passageiro. |
 | PUT | `/passageiro/:id` | JWT + EDITAR | Edita um passageiro (endereço, rota, WhatsApp). |
 | DELETE | `/passageiro/:id` | JWT + DELETAR | Apaga um passageiro. |
-| GET | `/empresas` | JWT + LISTAR | Lista as empresas. |
+| GET | `/empresas` | JWT + LISTAR | Lista as empresas. Com `?nome=abc` (mín. 3 letras): só as que começam com o termo, até 20. |
 | GET | `/empresa/:id` | JWT + LISTAR | Mostra uma empresa. |
 | GET | `/empresa/completa/:id` | JWT + LISTAR | Empresa com endereço e dados completos. |
 | GET | `/empresa/logo/:id` | JWT + LISTAR | Empresa com a logo. |
@@ -108,13 +108,14 @@ O administrador acompanha e redistribui os pedidos de corrida feitos pelo WhatsA
 
 | Método | Caminho | Corpo / parâmetros | O que faz |
 | --- | --- | --- | --- |
-| GET | `/corridas` | `?data=AAAA-MM-DD` | Corridas do dia, com passageiro, rota, motorista e situação (DISPONIVEL, ASSUMIDA…). |
-| POST | `/corridas/:id/liberar` | — | Tira a corrida do motorista e a deixa disponível para os outros. |
-| POST | `/corridas/:id/assumir` | `{ motoristaId }` | Atribui a corrida a um motorista. Ele recebe push e confirma ao avisar no grupo. |
+| GET | `/corridas` | `?data=AAAA-MM-DD` | Corridas do dia, com passageiro, rota, motorista e situação (NORMAL, DISPONIVEL, ASSUMIDA, ATENDIDA_CENTRAL, NAO_ATENDIDA). |
+| POST | `/corridas/:id/liberar` | — | Tira a corrida do motorista e a deixa disponível; a outra viagem do passageiro no dia (ida ou volta), se estiver com o mesmo motorista, vai junto. Também reabre uma corrida encerrada. |
+| POST | `/corridas/:id/assumir` | `{ motoristaId }` | Atribui a corrida a um motorista (e a outra viagem do passageiro no dia, se estiver disponível). Ele recebe push e confirma ao avisar no grupo. |
 | POST | `/corridas/:id/bloquear-aceite` | — | Desfaz o aceite: a corrida volta a ficar disponível, o motorista é avisado no privado e não pode assumi-la de novo. |
+| POST | `/corridas/:id/desfecho` | `{ desfecho: "ATENDIDA_CENTRAL" \| "NAO_ATENDIDA" }` | Encerra a corrida: atendida pela Central ou solicitação não atendida (passageiro desistiu). Sai do motorista, das disponíveis, do bloquinho e do relatório. Reabrir = `/liberar`. |
 | GET | `/corridas/rotas-liberadas` | `?data=AAAA-MM-DD` | Rotas que algum motorista liberou no dia. |
-| POST | `/corridas/rotas/liberar` | `{ rotaId, data, tipoTurno }` | Libera a rota inteira do dia: os pedidos atuais e os próximos ficam disponíveis. |
-| POST | `/corridas/rotas/assumir` | `{ rotaId, data, tipoTurno, motoristaId }` | Atribui a rota liberada a um motorista: os pedidos esperando passam para ele. |
+| POST | `/corridas/rotas/liberar` | `{ rotaId, data, tipoTurno }` | Libera a rota inteira do dia, ida e volta: os pedidos atuais e os próximos ficam disponíveis. |
+| POST | `/corridas/rotas/assumir` | `{ rotaId, data, tipoTurno, motoristaId }` | Atribui a rota liberada (ida e volta) a um motorista: os pedidos esperando passam para ele. |
 
 ## App dos motoristas
 
@@ -128,13 +129,13 @@ O app dos motoristas usa só `/app-motorista/*`, com o token de motorista. A reg
 | PUT | `/app-motorista/push-token` | `{ token }` (ou `null`) | Guarda o token do Expo Push do celular; `null` desliga o push ao sair. |
 | GET | `/app-motorista/dia` | `?data=AAAA-MM-DD&turno=IDA\|VOLTA` | Meu dia pela escala: rotas da tarde do dia e da madrugada do dia seguinte, corridas avulsas e viagens. |
 | GET | `/app-motorista/disponiveis` | `?data&turno` | Rotas liberadas e corridas disponíveis para ele. |
-| POST | `/app-motorista/corridas/assumir` | `{ ids }` | **Confirmar** na tela Disponíveis: a corrida passa a ser dele e sai das disponíveis. O primeiro que confirmar leva. |
-| POST | `/app-motorista/rotas/assumir` | `{ rotaId, data, turno, escala }` | **Confirmar** uma rota liberada: os pedidos esperando e os próximos passam para ele. |
+| POST | `/app-motorista/corridas/assumir` | `{ ids }` | **Confirmar** na tela Disponíveis: a corrida passa a ser dele e sai das disponíveis (a outra viagem do passageiro no dia vem junto, se estiver disponível). O primeiro que confirmar leva; quem liberou também pode reaver. |
+| POST | `/app-motorista/rotas/assumir` | `{ rotaId, data, turno, escala }` | **Confirmar** uma rota liberada (ida e volta): os pedidos esperando e os próximos passam para ele. Também é o **Pegar a rota de volta** de quem liberou. |
 | POST | `/app-motorista/embarques` | `{ embarques: [{ corridaId, horario }] }` | **Avisar no grupo**: confirma as corridas e o bot publica no grupo dos passageiros com os horários de embarque (obrigatórios na ida). |
 | POST | `/app-motorista/corridas/avisar` | `{ ids, embarques? }` | Mesmo efeito do anterior, por ids. |
 | POST | `/app-motorista/corridas/confirmar` | `{ ids }` | Confirma sem avisar ninguém. O app não usa mais. |
-| POST | `/app-motorista/corridas/liberar` | `{ ids }` | Abre mão de passageiros: ficam disponíveis para os outros. |
-| POST | `/app-motorista/rotas/liberar` | `{ rotaId, data, turno, escala }` | Abre mão da rota toda no dia. |
+| POST | `/app-motorista/corridas/liberar` | `{ ids }` | Abre mão de passageiros (ida e volta do dia): ficam disponíveis para os outros. |
+| POST | `/app-motorista/rotas/liberar` | `{ rotaId, data, turno, escala }` | Abre mão da rota toda no dia, ida e volta. |
 | POST | `/app-motorista/corridas/separar` | `{ ids }` | Leva os passageiros para uma nova viagem (outro horário, bloquinho e valor próprios). |
 | POST | `/app-motorista/corridas/mover` | `{ ids, viagemId }` | Junta passageiros numa viagem dele, até de rotas diferentes (máx. 4 endereços). |
 | POST | `/app-motorista/corridas/juntar` | `{ ids }` | Devolve os passageiros para a viagem 1 da rota. |
@@ -168,6 +169,13 @@ O Moove tem dois sistemas de escala (joinhas e rotativa), que o admin liga e des
 | GET | `/responsaveis` | `?data=AAAA-MM-DD` | Responsável de cada rota no dia (troca manual > rotativa > joinha). |
 | PUT | `/responsaveis` | `{ data, rotaId, motoristaId, motivo? }` | Troca manual do responsável de uma rota no dia. |
 | DELETE | `/responsaveis/:rotaId` | `?data=AAAA-MM-DD` | Desfaz a troca manual; volta a valer a escala. |
+| POST | `/responsaveis/disparar-blocos` | `{ data?, tipo?: ROTA_TARDE \| ROTA_MADRUGADA }` | Envia ao privado de cada responsável o bloco atualizado da ida das rotas dele no dia (5 s entre envios). Devolve `{ enviados, semResponsavel }`. |
+| GET | `/responsaveis/:rotaId/estado` | `?data=AAAA-MM-DD` | Estado da rota no dia: com quem está cada passageiro (responsável, atribuído avulso/compilado, assumido, disponível, encerrado, sem pedido) e os compilados nela. |
+| POST | `/responsaveis/:rotaId/desfazer-atribuicoes` | `{ data?, passageiroIds? }` | Desfaz atribuições do admin (um passageiro ou todas da rota); a corrida volta para a rota do passageiro. Devolve o estado atualizado. |
+| POST | `/responsaveis/:rotaId/tirar-passageiro` | `{ data?, passageiroId }` | Tira o passageiro do motorista; a corrida fica disponível (criada sem pedido é apagada). Devolve o estado atualizado. |
+| GET | `/responsaveis/:rotaId/passageiros` | `?data=AAAA-MM-DD` | Passageiros da rota no dia: se pediram ida/volta e com qual motorista estão. |
+| GET | `/responsaveis/:rotaId/bloco` | `?motoristaId=&data=` | Bloco da ida da rota do motorista (com compilados), para o admin escolher a posição. |
+| POST | `/responsaveis/:rotaId/passageiros` | `{ data, passageiroIds, motoristaId, compilarNaRotaId?, ordem? }` | Destaca passageiros da rota e os entrega ao motorista: corrida avulsa ou compilada na rota dele na posição de `ordem`. Avisa o motorista no privado (5 s). |
 | POST | `/atribuicao/gerar` | `{ turno }` (`ROTA_TARDE` ou `ROTA_MADRUGADA`) | Geração antiga de escala automática. |
 | GET | `/atribuicao/dia/:turno` | — | Lista a escala gerada do dia por turno. |
 | DELETE | `/atribuicao/:id` | — | Apaga uma atribuição. |

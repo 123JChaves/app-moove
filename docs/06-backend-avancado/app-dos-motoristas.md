@@ -10,8 +10,8 @@ O app trabalha pela **escala do dia** (‹ › no topo): na escala do dia 2 apar
 
 | Aba / tela | O que tem |
 |---|---|
-| **Meu dia** | Rotas que ele atende (pela escala, troca manual ou rota que assumiu), a rota que ele liberou e as corridas que assumiu avulsas. Marca passageiros (ou **Marcar todos**) e toca **Avisar no grupo**: é a confirmação para o passageiro (abre os horários de embarque dos marcados — obrigatórios na ida —, confirma as corridas e o bot publica uma mensagem com a confirmação, o motorista e os embarques). Não há mais botão Confirmar aqui. Ao lado do nome: círculo tracejado laranja = falta avisar; ✓✓ verde = avisada. Botões **Bloquinho** e **Liberar ▾** (rota toda — vale mesmo sem pedidos — ou passageiros/endereços escolhidos). Em **Mais ▾**: Liberar, **Nova viagem**, **Mover para viagem…** (compilar / juntar). |
-| **Bloquinho** | Rota numa viagem só: passageiros da rota no formato do atendimento do turno (✅ pediu, ❌ não pediu). Rota dividida: um bloquinho **por viagem**, só com os passageiros dela. Quem pediu e não estava no local vira ❌ com um toque. **Enviar no meu privado**: até **2 vezes por viagem por dia**. |
+| **Meu dia** | Rotas que ele atende (pela escala, troca manual ou rota que assumiu), com os passageiros que o admin **compilou** nelas na posição escolhida (selo "Compilada · ROTA X"), a rota que ele liberou e as **corridas avulsas** (assumidas ou atribuídas pelo admin; selo "Sem pedido" quando o admin criou a corrida sem pedido do passageiro). Marca passageiros (ou **Marcar todos**) e toca **Avisar no grupo**: é a confirmação para o passageiro (abre os horários de embarque dos marcados — obrigatórios na ida —, confirma as corridas e o bot publica uma mensagem com a confirmação, o motorista e os embarques). Não há mais botão Confirmar aqui. Ao lado do nome: círculo tracejado laranja = falta avisar; ✓✓ verde = avisada. Botões **Bloquinho** e **Liberar ▾** (rota toda — vale mesmo sem pedidos — ou passageiros/endereços escolhidos). Em **Mais ▾**: Liberar, **Nova viagem**, **Mover para viagem…** (compilar / juntar). |
+| **Bloquinho** | Rota numa viagem só: passageiros da rota no formato do atendimento do turno (✅ pediu, ❌ não pediu — inclusive a corrida criada pelo admin sem pedido), com os compilados pelo admin na posição escolhida e sem quem foi passado a outro motorista. Rota dividida: um bloquinho **por viagem**, só com os passageiros dela. Quem pediu e não estava no local vira ❌ com um toque. **Enviar no meu privado**: até **2 vezes por viagem por dia**. |
 | **Disponíveis** | Rotas liberadas (**Confirmar**, com os pedidos esperando) e corridas disponíveis (marca e **Confirmar**). Confirmar tira a disponibilidade dos outros motoristas; o primeiro que confirmar leva. Depois, o passageiro só é avisado pelo **Avisar no grupo** em "Meu dia". |
 | **Relatório** | **Rotas realizadas (viagens)** por dia e por mês, com os passageiros de cada uma e totais. O **valor é por viagem**: rota dividida em duas viagens tem dois valores. Viagens sem valor ficam destacadas. |
 | **Disponível / Indisponível** | Chave no bloco preto do topo: verde = disponível, vermelho = indisponível (não recebe nenhum push; os avisos no WhatsApp continuam). |
@@ -49,19 +49,32 @@ O horário é o de embarque; sem ele, a chegada pedida. No relatório a viagem c
 
 **Liberar ▾** na rota: **Rota toda** (os pedidos atuais e os próximos ficam disponíveis) ou **Passageiros ou endereços** — tela com os passageiros agrupados por endereço; marcar o endereço marca todos dele.
 
+**Ida e volta andam juntas:** quem faz a ida faz a volta. Liberar a rota libera ida e volta do dia; liberar um passageiro libera também a outra viagem dele no dia (se estiver com o mesmo motorista). Confirmar uma rota nas Disponíveis leva ida e volta; confirmar a ida de um passageiro leva a volta dele, se estiver disponível (e vice-versa).
+
+**Pegar de volta:** quem liberou pode reaver enquanto ninguém assumiu. A corrida liberada continua nas **Disponíveis** dele (só não recebe o push); a rota liberada mostra no **Meu dia** o botão **Pegar a rota de volta**.
+
 ## Avisos
 
 | Quando | Push (com som) | WhatsApp |
 |---|---|---|
-| Nova solicitação / cancelamento | Motorista da corrida | Privado do motorista |
-| Corrida ou rota disponível | Todos os motoristas ativos (menos quem liberou) | Grupo dos motoristas e admins |
-| Admin atribui corrida/rota | Motorista que recebeu | — |
+| Nova solicitação / cancelamento | Motorista da corrida | Privado do motorista (passageiro, tipo de corrida, data e *Chegada ao Trabalho* na ida / *Saída do Trabalho* na volta — ver [solicitacao-e-split.md](solicitacao-e-split.md)) |
+| Corrida ou rota disponível | Todos os motoristas ativos (menos quem liberou) | Só os admins (privado) — nada no grupo dos motoristas |
+| Admin atribui corrida/rota | Motorista que recebeu | Rota (Atribuir rota liberada): privado do motorista com a lista da **ida** da rota (✅ pediu / ❌ não pediu) |
+| Admin troca o responsável do dia (Responsáveis → Trocar) | — | Privado do motorista que recebeu a rota (ou os passageiros): bloco da **ida** |
+| Admin toca **Enviar blocos** (Responsáveis, por turno) | — | Privado de cada responsável: bloco atualizado da **ida** de cada rota dele (5 s entre um envio e outro). Reorganizar ou reatribuir a escala **não** dispara nada |
 | Admin bloqueia o aceite | Motorista bloqueado | Privado do motorista |
+| Admin encerra a corrida (Central / não atendida) | Motorista que tinha a corrida | — |
 | Motorista toca **Avisar no grupo** | — | Grupo dos passageiros (uma mensagem com os marcados) |
 | Motorista envia o bloquinho | — | Privado do motorista |
 | Motorista envia embarques | — | Grupo dos passageiros |
 
-O push sai pelo serviço do Expo no canal `corridas` (importância máxima, som padrão). Tocar no aviso abre **Meu dia** ou **Disponíveis**. As mensagens de WhatsApp saem pela fila com 20 s entre elas.
+O push sai pelo serviço do Expo no canal `corridas` (importância máxima, som padrão). Tocar no aviso abre **Meu dia** ou **Disponíveis**.
+
+WhatsApp: o que o **motorista** causa nos **grupos** (Avisar no grupo, novo motorista no grupo dos passageiros) sai pela fila das devolutivas — **5 s** depois da ação e 5 s entre uma e outra. Mensagens no **privado do motorista** (solicitação nova/cancelada, rota atribuída, bloquinho, consulta) também saem pela fila de **5 s**. Ações do admin nos grupos saem pela fila de **20 s**.
+
+### Consulta no privado do bot
+
+No privado do bot, o motorista manda `@ida_tarde`, `@volta_tarde`, `@ida_madrugada` ou `@volta_madrugada`, com o dia opcional (ex.: `@ida_madrugada 8`). Sem dia: tarde = hoje, madrugada = amanhã; um dia que já passou no mês vai para o mês seguinte. O bot responde (5 s) com o bloco atualizado de cada rota dele naquele turno e dia (✅ pediu / ❌ não pediu) e as corridas de outras rotas que ele assumiu; sem nada, "Você não tem corridas…". Só para motoristas cadastrados e ativos (busca pelo LID e, sem ele, pelos últimos 8 dígitos do telefone); nos grupos o comando é ignorado. O admin que usa o número do próprio bot e também é motorista manda o comando na conversa consigo mesmo ("Você") e a resposta volta ali; digitado no privado de outra pessoa, é ignorado. Código: `service/appMotorista/ConsultaPeloWhatsApp.ts` e `bot/fluxos/ConsultaDoMotorista.ts`; aviso de rota atribuída em `service/appMotorista/AvisoDeRotaAtribuida.ts`.
 
 ### Confirmação no grupo dos passageiros (Avisar no grupo)
 

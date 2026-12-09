@@ -40,7 +40,7 @@ export default function Disponiveis({ data, turno, aoAssumir }: { data: Date; tu
   };
 
   const assumirRota = (item: RotaDisponivel) => Alert.alert('Confirmar a rota',
-    `Confirmar a ${(item.rota.ordem || '').trim()}? ${item.pedidosEsperando
+    `Confirmar a ${(item.rota.ordem || '').trim()} (ida e volta)? ${item.pedidosEsperando
       ? `${plural(item.pedidosEsperando, 'O pedido esperando passa', `Os ${item.pedidosEsperando} pedidos esperando passam`)} para você, e os próximos também.`
       : 'Os próximos pedidos passam para você.'}`, [
     { text: 'Cancelar', style: 'cancel' },
@@ -90,7 +90,7 @@ export default function Disponiveis({ data, turno, aoAssumir }: { data: Date; tu
       {ids.length > 0 && (
         <BarraInferior>
           <Botao titulo={`Confirmar (${ids.length})`} icone={Check} carregando={enviando} style={{ flex: 1 }}
-            onPress={() => assumir('/app-motorista/corridas/assumir', { ids }, `${plural(ids.length, 'Corrida confirmada', 'Corridas confirmadas')}. ${plural(ids.length, 'Ela saiu', 'Elas saíram')} das disponíveis; avise no grupo pelo "Meu dia".`)} />
+            onPress={() => assumir('/app-motorista/corridas/assumir', { ids }, `${plural(ids.length, 'Corrida confirmada', 'Corridas confirmadas')}. ${plural(ids.length, 'Ela saiu', 'Elas saíram')} das disponíveis; se a ${plural(ids.length, 'outra viagem do passageiro', 'outra viagem dos passageiros')} (ida ou volta) também estava disponível, veio junto. Avise no grupo pelo "Meu dia".`)} />
         </BarraInferior>
       )}
     </View>

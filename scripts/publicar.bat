@@ -12,7 +12,7 @@ REM ==================================================================
 set "T1=Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 set "T2=Claude-Session: https://claude.ai/code/session_01ToSonUDmNhYco6mJ4JmNTN"
 set "MSG=%~1"
-if "%MSG%"=="" set "MSG=fix: protege as rotas da API, corrige o teste das rotas no CI e atualiza a documentacao SCRUM-42 SCRUM-43"
+if "%MSG%"=="" set "MSG=feat: passageiro destacado (avulsa ou compilada), consulta do motorista no privado e novos testes"
 cd /d "%~dp0.."
 
 call :publicar whatsappBot

@@ -4,6 +4,6 @@
  */
 export {
   Banknote, CalendarDays, Check, CheckCheck, CircleDashed, ChevronLeft, ChevronRight, ClipboardList, Clock, Ellipsis,
-  Inbox, KeyRound, LockOpen, LogOut, MapPin, Megaphone, Phone, Plus, Send, Split, X,
+  Inbox, KeyRound, LockOpen, LogOut, MapPin, Megaphone, Phone, Plus, Send, Split, Undo2, X,
 } from 'lucide-react-native';
 export type { LucideIcon } from 'lucide-react-native';

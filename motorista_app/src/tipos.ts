@@ -1,4 +1,4 @@
-export type Situacao = 'NORMAL' | 'DISPONIVEL' | 'ASSUMIDA';
+export type Situacao = 'NORMAL' | 'DISPONIVEL' | 'ASSUMIDA' | 'ATENDIDA_CENTRAL' | 'NAO_ATENDIDA';
 
 export interface Corrida {
   id: number;
@@ -17,6 +17,10 @@ export interface Corrida {
   passageiro: { id: number; nome: string; endereco: string | null };
   rota: { id: number; ordem: string; nome: string; tipo: string } | null;
   motorista: { id: number; nome: string } | null;
+  /** O admin compilou esta corrida (de outra rota) numa rota sua; vem no cartão dela, na posição escolhida. */
+  compiladaNaRotaId?: number | null;
+  /** O admin criou esta corrida sem o passageiro ter pedido (no bloquinho sai sem ✅). */
+  criadaPeloAdmin?: boolean;
 }
 
 export interface MinhaRota {
