@@ -24,7 +24,7 @@ A escala **publicada no dia D** (16h00) vale para:
 O texto da escala só mostra a execução dos turnos que têm rotas cadastradas; sem nenhuma rota, não aparece linha de execução:
 
 ```
-📅 *Escala rotativa do dia 04/12*
+📅 *Escala do dia 04/12*
 🌅 *Execução:* Tarde de Sexta-feira (04/12)
 🌌 *Execução:* Madrugada de Sábado (05/12)
 
