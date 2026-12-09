@@ -50,13 +50,13 @@ export default function Liberar({ route, navigation }: NativeStackScreenProps<Te
   const liberar = () => {
     const ids = [...marcadas];
     if (ids.length === 0) return;
-    Alert.alert('Liberar', `Abrir mão de ${quantidade(ids.length, 'passageiro', 'passageiros')}? ${plural(ids.length, 'Ele fica disponível', 'Eles ficam disponíveis')} para outro motorista; os demais continuam com você.`, [
+    Alert.alert('Liberar', `Abrir mão de ${quantidade(ids.length, 'passageiro', 'passageiros')}? ${plural(ids.length, 'Ele fica disponível', 'Eles ficam disponíveis')} para outro motorista, na ida e na volta; os demais continuam com você.`, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Liberar', style: 'destructive', onPress: async () => {
         setEnviando(true);
         try {
           await api.post('/app-motorista/corridas/liberar', { ids });
-          Alert.alert('Pronto', `${plural(ids.length, 'Passageiro liberado', 'Passageiros liberados')}. Os outros motoristas foram avisados.`);
+          Alert.alert('Pronto', `${plural(ids.length, 'Passageiro liberado', 'Passageiros liberados')}. Os outros motoristas foram avisados. Se ninguém assumir, você pode pegar de volta em Disponíveis.`);
           navigation.goBack();
         } catch (erro) { Alert.alert('Não deu certo', mensagemDeErro(erro, 'Tente de novo.')); }
         finally { setEnviando(false); }

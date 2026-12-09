@@ -11,8 +11,8 @@ O Moove automatiza a operação de transporte de funcionários de empresas clien
 | | |
 |---|---|
 | **Back-end** (`whatsappBot/`) | Node.js · Express 5 · TypeScript · TypeORM · MySQL 8 · Redis 7 · Baileys · node-cron · pino |
-| **App de gestão** (`jcha_app/`) | React Native · Expo · TypeScript · Axios |
-| **App dos motoristas** (`motorista_app/`) | React Native · Expo · expo-notifications (push) |
+| **App de gestão** (`jcha_app/`) | React Native · Expo · TypeScript · Axios · ícones Lucide (`lucide-react-native`) |
+| **App dos motoristas** (`motorista_app/`) | React Native · Expo · expo-notifications (push) · ícones Lucide (`lucide-react-native`) |
 | **Microsserviço** (`auditoria/`) | Node.js · Express 5 · TypeScript · mysql2 · ioredis: histórico de eventos com banco próprio |
 | **Infra** | Docker Compose · Nginx (proxy reverso/TLS) · GitHub Actions |
 
@@ -91,7 +91,7 @@ Entrada da aplicação: **`http://127.0.0.1:8080`** (Nginx). A porta 8080 é usa
 
 Nos modos em segundo plano, veja o QR Code com `npm run docker:qrcode`. O túnel é definido em `docker-compose.tunnel.yml` (`expo start --tunnel ngrok`, sem login na conta Expo).
 
-Outros: `docker:parar` e `docker:down` (incluem os dois apps), `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:logs:frontend`, `docker:logs:motorista`, `docker:reiniciar:backend|frontend|motorista`, `docker:reiniciar:tudo` (tudo, nginx por último) e `docker:reiniciar:servidor` (backend + auditoria + nginx), `docker:rebuild:motorista[:tunnel]` (app dos motoristas do zero), `docker:relogio` e `docker:relogio:corrigir` (relógio do Docker), `docker:rebuild` (após mudar dependências), `motorista:apk` (app instalável dos motoristas pelo EAS).
+Outros: `docker:parar` e `docker:down` (incluem os dois apps), `docker:status`, `docker:diagnostico`, `docker:health`, `docker:logs:backend`, `docker:logs:frontend`, `docker:logs:motorista`, `docker:reiniciar:backend|frontend|motorista`, `docker:reiniciar:tudo` (tudo, nginx por último) e `docker:reiniciar:servidor` (backend + auditoria + nginx), `docker:rebuild:motorista[:tunnel]` e `docker:rebuild:frontend[:tunnel]` (app dos motoristas / de gestão do zero, depois de mudar dependências), `docker:relogio` e `docker:relogio:corrigir` (relógio do Docker), `docker:rebuild` (após mudar dependências), `motorista:apk` (app instalável dos motoristas pelo EAS).
 
 **Publicar no GitHub:** `scripts\publicar.bat` (ou `scripts\publicar.bat "mensagem do commit"`) faz commit e push do que mudou no `whatsappBot`, no `jcha_app` e no `app-moove`, nessa ordem, cada um na branch atual. Os scripts antigos (`publicar-github.bat`, `publicar-clean-code.bat`) eram de publicações específicas.
 

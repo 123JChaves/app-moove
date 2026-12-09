@@ -9,6 +9,7 @@ import api, { mensagemDeErro } from '../api';
 import { deIso, horario, horarioCompleto, mascaraDeHorario, rotuloDoDia } from '../datas';
 import { Corrida, MeuDia } from '../tipos';
 import { CORES, estilos } from '../tema';
+import { corridasParaAvisar, horariosIncompletos } from '../regras';
 
 /**
  * Avisar no grupo: o motorista define o horário de embarque de cada passageiro confirmado
@@ -27,8 +28,7 @@ export default function Embarques({ route, navigation }: NativeStackScreenProps<
     api.get<MeuDia>('/app-motorista/dia', { params: { data, turno } })
       .then(({ data: dia }) => {
         // Avisar no grupo é a confirmação: entram os marcados, ou todos os que ainda não foram avisados.
-        const escolhidas = [...dia.rotas.flatMap(r => r.corridas), ...dia.avulsas]
-          .filter(c => (ids ? ids.includes(c.id) : !c.avisada));
+        const escolhidas = corridasParaAvisar(dia, ids);
         setCorridas(escolhidas);
         setHorarios(Object.fromEntries(escolhidas.map(c => [c.id, mascaraDeHorario(c.horarioEmbarque)])));
       })
@@ -37,10 +37,7 @@ export default function Embarques({ route, navigation }: NativeStackScreenProps<
   }, [data, turno, ids]);
 
   // Na ida todos precisam dos quatro números; na volta, quem começou a digitar precisa completar.
-  const incompletos = corridas.filter(c => {
-    const valor = horarios[c.id] || '';
-    return ida ? !horarioCompleto(valor) : valor !== '' && !horarioCompleto(valor);
-  });
+  const incompletos = horariosIncompletos(corridas, horarios, ida);
   const liberado = corridas.length > 0 && incompletos.length === 0;
 
   const enviar = () => {

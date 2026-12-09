@@ -84,7 +84,9 @@
     "test:auditoria": "cd auditoria && npm test",
     "prepare": "husky && husky install",
     "docker:rebuild:motorista": "docker compose --profile motorista build --no-cache motorista_app && docker compose --profile motorista up --renew-anon-volumes motorista_app",
-    "docker:rebuild:motorista:tunnel": "docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile motorista build --no-cache motorista_app && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile motorista up --renew-anon-volumes motorista_app"
+    "docker:rebuild:motorista:tunnel": "docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile motorista build --no-cache motorista_app && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile motorista up --renew-anon-volumes motorista_app",
+    "docker:rebuild:frontend": "docker compose --profile front build --no-cache frontend && docker compose --profile front up --renew-anon-volumes frontend",
+    "docker:rebuild:frontend:tunnel": "docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile front build --no-cache frontend && docker compose -f docker-compose.yml -f docker-compose.tunnel.yml --profile front up --renew-anon-volumes frontend"
   },
   "keywords": [
     "docker",

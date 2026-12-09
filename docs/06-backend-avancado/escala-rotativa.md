@@ -27,7 +27,19 @@ O texto da escala só mostra a execução dos turnos que têm rotas cadastradas;
 📅 *Escala rotativa do dia 04/12*
 🌅 *Execução:* Tarde de Sexta-feira (04/12)
 🌌 *Execução:* Madrugada de Sábado (05/12)
+
+*Rota*
+1 Ana
+2 Bia
+
+*Backup*
+3 Carlos
+
+*Backup permanente*
+• Duda
 ```
+
+Quem está nas rotas aparece só com a posição e o nome (sem a rota e sem o ícone do turno). O texto é montado em `service/whatsapp/rotativa/RegrasRotativa.ts` (`textoDaEscalaRotativa`).
 
 ## Regras do rodízio
 
@@ -50,7 +62,7 @@ flowchart LR
 - `@sistema`: mostra o que está ligado
 - `@sistema joinha ligar|desligar` e `@sistema rotativa ligar|desligar`
 - `@rotativa [dia]`: escala publicada no dia (sem dia: hoje)
-- `@lista_tarde [dia]` / `@lista_madrugada [dia]`: lista geral das rotas (✅ = pediu a ida) no grupo dos motoristas (`@rotativa_madrugada` continua como atalho da madrugada)
+- `@lista_tarde [dia]` / `@lista_madrugada [dia]`: lista geral das rotas (✅ = pediu a ida) **no chat em que o admin deu o comando** (✅ só para quem pediu: corrida criada pelo admin sem pedido fica ❌) (grupo ou privado); o botão do app continua publicando no grupo dos motoristas (`@rotativa_madrugada` continua como atalho da madrugada)
 - `@refazer_rotativa [dia]`: reatribui as rotas do dia mantendo a ordem (a ordem permanente se organiza no app)
 - `@backup_permanente @Motorista`: liga/desliga o backup permanente
 
@@ -60,7 +72,7 @@ flowchart LR
 
 Em **Organizar escala** o admin põe os motoristas na ordem que deve valer no dia escolhido e toca **Salvar permanente**. Essa ordem fica gravada (`escala_rotativa_base`) e, dali em diante, cada dia gira uma posição em cima dela (o 1º vira 2º e o último vira 1º). As escalas já geradas desse dia em diante são refeitas na hora. Quem sai do rodízio (inativo, sem "pode fazer rota" ou backup permanente) some da ordem. **Quem entra começa no início do backup** (logo depois das posições que fazem rota) e passa a fazer parte da ordem permanente. A escala de um dia já gerada se ajusta sozinha quando os motoristas mudam, mantendo a ordem.
 
-**Reatribuir rotas** (`@refazer_rotativa`) mantém a ordem do dia e só distribui as rotas de novo (por exemplo, depois de cadastrar ou mudar rotas).
+**Reatribuir rotas** (`@refazer_rotativa`) mantém a ordem do dia e só distribui as rotas de novo (por exemplo, depois de cadastrar ou mudar rotas). Nem ele nem **Organizar escala** mandam blocos aos motoristas: para isso, o admin usa **Enviar blocos** em Responsáveis do dia.
 
 API: `GET /escala-rotativa/ordem` (ordem salva) e `PUT /escala-rotativa/ordem` `{ data, motoristaIds }` (salva).
 

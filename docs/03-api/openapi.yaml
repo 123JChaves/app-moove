@@ -200,6 +200,8 @@ paths:
     get:
       tags: [Empresas]
       summary: Lista empresas (cache-aside, TTL 600 s). Permissão USUARIO_LISTAR
+      parameters:
+        - { name: nome, in: query, required: false, schema: { type: string, minLength: 3 }, description: "Barra de busca: só os nomes que começam com o termo (mín. 3 letras, até 20 resultados, sem cache)." }
       responses:
         "200":
           description: Empresas
@@ -280,6 +282,8 @@ paths:
     get:
       tags: [Motoristas]
       summary: Lista motoristas (cache-aside, TTL 60 s)
+      parameters:
+        - { name: nome, in: query, required: false, schema: { type: string, minLength: 3 }, description: "Barra de busca: só os nomes que começam com o termo (mín. 3 letras, até 20 resultados, sem cache)." }
       responses:
         "200":
           description: Motoristas
@@ -346,6 +350,8 @@ paths:
     get:
       tags: [Passageiros]
       summary: Lista passageiros
+      parameters:
+        - { name: nome, in: query, required: false, schema: { type: string, minLength: 3 }, description: "Barra de busca: só os nomes que começam com o termo (mín. 3 letras, até 20 resultados, sem cache)." }
       responses:
         "200":
           description: Passageiros
@@ -909,6 +915,24 @@ paths:
       summary: Desfaz o aceite; a corrida volta a ficar disponível e o motorista não pode reassumir
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Corrida atualizada }
+        "400": { $ref: "#/components/responses/RequisicaoInvalida" }
+  /corridas/{id}/desfecho:
+    post:
+      tags: [Corridas]
+      summary: Encerra a corrida como atendida pela Central ou não atendida (passageiro desistiu); reabrir = /corridas/{id}/liberar
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [desfecho]
+              properties:
+                desfecho: { type: string, enum: [ATENDIDA_CENTRAL, NAO_ATENDIDA] }
       responses:
         "200": { description: Corrida atualizada }
         "400": { $ref: "#/components/responses/RequisicaoInvalida" }
